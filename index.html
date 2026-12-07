@@ -19,7 +19,7 @@
                     },
                     colors: {
                         bgMain: '#F4F6F9',
-                        navyPrimary: '#1E293B',
+                        navyPrimary: '#1E3A5F',
                         navyDark: '#0F172A',
                         accentBlue: '#2563EB',
                         accentCoral: '#F97316',
@@ -31,7 +31,7 @@
     <style>
         body {
             background-color: #F4F6F9;
-            color: #1E293B;
+            color: #1E3A5F;
             font-family: 'Pretendard', 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
@@ -73,12 +73,12 @@
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-md">
-                    <i class="fa-solid fa-id-card-clip text-lg text-blue-400"></i>
+                <div class="w-10 h-10 rounded-xl bg-[#1E3A5F] text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-id-card-clip text-lg text-blue-300"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">AI 명함 자동 판독 및 명함관리록 대시보드</h1>
+                        <h1 class="text-lg sm:text-xl font-bold text-[#1E3A5F] tracking-tight">AI 명함 자동 판독 및 명함관리록 대시보드</h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                             <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gemini Vision OCR
                         </span>
@@ -87,15 +87,46 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95">
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- API 키 설정 토글 버튼 -->
+                <button type="button" id="toggleApiKeyBarBtn" onclick="toggleApiKeyBar()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition active:scale-95">
+                    <i class="fa-solid fa-key"></i>
+                    <span id="apiKeyStatusBtnLabel">API 키 설정</span>
+                </button>
+
+                <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95">
                     <i class="fa-solid fa-file-excel"></i>
                     <span>CSV 내보내기</span>
                 </button>
-                <button onclick="resetToSampleData()" title="초기 샘플 데이터 복원" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition active:scale-95">
+
+                <button type="button" onclick="resetToSampleData()" title="초기 샘플 데이터 복원" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition active:scale-95">
                     <i class="fa-solid fa-rotate-right"></i>
-                    <span class="hidden md:inline">샘플 초기화</span>
+                    <span class="hidden md:inline">샘플 복원</span>
                 </button>
+            </div>
+        </div>
+
+        <!-- 접이식 Gemini API 키 설정 바 -->
+        <div id="apiKeySettingsBar" class="hidden bg-slate-50 border-t border-slate-200">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                    <i class="fa-solid fa-shield-halved text-blue-600 text-sm"></i>
+                    <span>무료 <strong>Google Gemini API 키</strong>를 입력하면 현재 기기 브라우저에만 안전하게 저장됩니다.</span>
+                </div>
+                <div class="flex items-center gap-2 flex-1 sm:max-w-lg">
+                    <div class="relative flex-1">
+                        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력" class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="button" onclick="toggleApiKeyVisibility()" title="키 표시/숨기기" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <i id="apiKeyEyeIcon" class="fa-regular fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                        키 저장
+                    </button>
+                    <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
+                        삭제
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -109,9 +140,9 @@
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs sm:text-sm font-medium text-slate-500">전체 등록 명함</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpiTotal">0<span class="text-sm font-normal text-slate-400 ml-1">건</span></p>
+                    <p class="text-2xl sm:text-3xl font-extrabold text-[#1E3A5F] mt-1" id="kpiTotal">0<span class="text-sm font-normal text-slate-400 ml-1">건</span></p>
                 </div>
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg sm:text-xl">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-100 text-[#1E3A5F] flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-address-book"></i>
                 </div>
             </div>
@@ -131,7 +162,7 @@
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
                 <div>
                     <p class="text-xs sm:text-sm font-medium text-slate-500">등록 협력사·기관</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpiCompanies">0<span class="text-sm font-normal text-slate-400 ml-1">개사</span></p>
+                    <p class="text-2xl sm:text-3xl font-extrabold text-[#1E3A5F] mt-1" id="kpiCompanies">0<span class="text-sm font-normal text-slate-400 ml-1">개사</span></p>
                 </div>
                 <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg sm:text-xl">
                     <i class="fa-solid fa-building"></i>
@@ -155,7 +186,7 @@
 
             <!-- [좌측 패널] AI 명함 스캔 및 자동 판독기 (5 cols on XL) -->
             <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="px-5 py-4 bg-[#1E3A5F] text-white flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <h2 class="font-bold text-base sm:text-lg">AI 명함 스캔 및 자동 판독기</h2>
@@ -173,7 +204,7 @@
                         <label for="cameraInput" class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98] text-center">
                             <i class="fa-solid fa-camera text-xl"></i>
                             <span>카메라로 바로 촬영</span>
-                            <span class="text-[11px] font-normal text-blue-100">폰/태블릿 후면 카메라</span>
+                            <span class="text-[11px] font-normal text-blue-100">자동 해상도 최적화 지원</span>
                             <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event)">
                         </label>
 
@@ -199,7 +230,7 @@
                                 <i class="fa-solid fa-expand"></i>
                             </div>
                             <p class="text-sm font-semibold text-slate-700">명함 이미지를 여기에 끌어다 놓으세요</p>
-                            <p class="text-xs text-slate-400">JPG, PNG, WEBP 지원 · 업로드 즉시 AI가 텍스트를 자동 판독합니다</p>
+                            <p class="text-xs text-slate-400">고해상도 촬영 사진도 자동 압축 후 AI가 즉시 판독합니다</p>
                         </div>
 
                         <!-- 업로드된 명함 이미지 미리보기 -->
@@ -207,7 +238,7 @@
                             <div class="relative w-full max-h-[230px] rounded-lg overflow-hidden border border-slate-200 bg-slate-900 flex items-center justify-center shadow-inner">
                                 <img id="cardPreviewImg" src="" alt="스캔된 명함 미리보기" class="max-h-[230px] w-auto object-contain">
                                 <!-- AI 스캔 오버레이 -->
-                                <div id="scanOverlay" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[1px] flex flex-col items-center justify-center text-white">
+                                <div id="scanOverlay" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white p-3 text-center">
                                     <div class="scanning-bar"></div>
                                     <div class="px-4 py-2 rounded-full bg-slate-900/90 border border-blue-400/50 flex items-center gap-2 shadow-lg">
                                         <i class="fa-solid fa-circle-notch fa-spin text-blue-400"></i>
@@ -215,13 +246,26 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="w-full flex items-center justify-between mt-2.5 px-1">
-                                <span id="ocrConfidenceBadge" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                                    <i class="fa-solid fa-check-circle"></i> 판독 준비 완료
-                                </span>
-                                <button type="button" onclick="clearScanner()" class="text-xs text-slate-500 hover:text-red-600 font-medium">
-                                    <i class="fa-solid fa-trash-can mr-1"></i>이미지 지우기
-                                </button>
+
+                            <!-- 압축 정보 및 판독 상태 배지 + 재판독/지우기 버튼 -->
+                            <div class="w-full mt-2.5 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
+                                    <span id="compressionInfoBadge" class="text-[11px] font-medium text-slate-500"></span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" id="rescanBtn" onclick="rescanCurrentPhoto()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition active:scale-95">
+                                            <i class="fa-solid fa-rotate"></i>
+                                            <span>현재 사진 다시 판독</span>
+                                        </button>
+                                        <button type="button" onclick="clearScanner()" class="text-xs text-slate-500 hover:text-red-600 font-medium px-1.5 py-1">
+                                            <i class="fa-solid fa-trash-can mr-1"></i>지우기
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="ocrConfidenceBadge" class="w-full flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                    <span>판독 준비 완료</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -298,13 +342,8 @@
                         <div class="flex items-center justify-between pt-1">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" id="fieldFavorite" class="w-4 h-4 rounded text-orange-500 focus:ring-orange-500 border-slate-300">
-                                <span class="text-xs sm:text-sm font-medium text-slate-700"><i class="fa-solid fa-star text-orange-400 mr-1"></i>중요 연락처(즐겨찾기)로 등록</span>
-                            </label>
-                            <button type="button" onclick="resetForm()" class="text-xs text-slate-500 hover:text-slate-800 underline">입력 초기화</button>
-                        </div>
-
-                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                            <i class="fa-solid fa-floppy-disk text-blue-400"></i>
+                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i class="fa-solid fa-floppy-disk text-blue-300"></i>
                             <span>명함관리록에 저장</span>
                         </button>
                     </form>
@@ -316,14 +355,19 @@
                 <!-- 대시보드 컨트롤 바 -->
                 <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900">명함관리록 데이터베이스</h2>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base sm:text-lg font-bold text-[#1E3A5F]">명함관리록 데이터베이스</h2>
                             <span id="filteredCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0건</span>
+                            <!-- 샘플 데이터 일괄 삭제 버튼 (샘플 존재 시 활성화) -->
+                            <button type="button" id="bulkDeleteSamplesBtn" onclick="requestDeleteAllSamples()" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition active:scale-95">
+                                <i class="fa-solid fa-broom"></i>
+                                <span id="bulkDeleteSamplesLabel">샘플 데이터 일괄 삭제</span>
+                            </button>
                         </div>
 
                         <!-- 뷰 전환 토글 (카드 뷰 / 리스트 뷰) -->
                         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                            <button type="button" id="btnCardView" onclick="setViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-900 shadow-sm transition">
+                            <button type="button" id="btnCardView" onclick="setViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition">
                                 <i class="fa-solid fa-grip"></i>
                                 <span>카드 뷰</span>
                             </button>
@@ -371,9 +415,9 @@
     <!-- 상세 보기 및 수정 모달 -->
     <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between sticky top-0 z-10">
+            <div class="px-5 py-4 bg-[#1E3A5F] text-white flex items-center justify-between sticky top-0 z-10">
                 <h3 class="font-bold text-base flex items-center gap-2">
-                    <i class="fa-solid fa-id-card text-blue-400"></i>
+                    <i class="fa-solid fa-id-card text-blue-300"></i>
                     <span>명함 상세 정보 및 수정</span>
                 </h3>
                 <button type="button" onclick="closeModal()" class="text-slate-300 hover:text-white p-1">
@@ -466,7 +510,7 @@
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <h4 class="text-base font-bold text-slate-900">명함 정보를 삭제하시겠습니까?</h4>
+                <h4 class="text-base font-bold text-slate-900" id="deleteModalTitle">명함 정보를 삭제하시겠습니까?</h4>
                 <p class="text-xs text-slate-500 mt-1" id="deleteTargetName">선택한 명함이 관리록에서 영구 삭제됩니다.</p>
             </div>
             <div class="flex items-center justify-center gap-2 pt-2">
@@ -481,9 +525,10 @@
 
     <script>
         // =========================================================================
-        // 1. 초기 상태 및 현실적인 한국어 샘플 명함 데이터 (시설관리/기계설비/안전/관공서)
+        // 1. 초기 상태 및 현실적인 한국어 샘플 명함 데이터 (isSample: true 태그 적용)
         // =========================================================================
-        const STORAGE_KEY = 'ai_business_cards_db_v1';
+        const STORAGE_KEY = 'ai_business_cards_db_v2';
+        const API_KEY_STORAGE_KEY = 'gemini_ocr_api_key_v1';
         const CURRENT_MONTH_PREFIX = new Date().toISOString().slice(0, 7); // YYYY-MM
 
         const INITIAL_SAMPLE_CARDS = [
@@ -500,6 +545,7 @@
                 category: '설비/기계협력사',
                 memo: '터보냉동기 오버홀, 흡수식 냉온수기 및 중앙공조기(AHU) 정밀점검 주력 협력사',
                 favorite: true,
+                isSample: true,
                 createdAt: `${CURRENT_MONTH_PREFIX}-03`,
                 cardImage: ''
             },
@@ -516,6 +562,7 @@
                 category: '안전/EHS',
                 memo: '밀폐공간 작업 프로그램, 위험성평가 정기 컨설팅 및 법정 안전점검 자문',
                 favorite: true,
+                isSample: true,
                 createdAt: `${CURRENT_MONTH_PREFIX}-05`,
                 cardImage: ''
             },
@@ -532,6 +579,7 @@
                 category: '관공서/협회',
                 memo: '기계설비유지관리자 선임 신고, 성능점검 결과 보고서 제출 및 에너지절약계획서 담당',
                 favorite: false,
+                isSample: true,
                 createdAt: '2026-11-18',
                 cardImage: ''
             },
@@ -548,6 +596,7 @@
                 category: '설비/기계협력사',
                 memo: '부스터펌프 인버터 제어반 교체, 소방 주펌프·충압펌프 및 차압유량조절밸브 납품',
                 favorite: false,
+                isSample: true,
                 createdAt: `${CURRENT_MONTH_PREFIX}-01`,
                 cardImage: ''
             },
@@ -564,6 +613,7 @@
                 category: '안전/EHS',
                 memo: '유해화학물질 취급시설 정기검사 대비, MSDS 최신화 및 국소배기장치 풍속 측정',
                 favorite: true,
+                isSample: true,
                 createdAt: '2026-10-24',
                 cardImage: ''
             },
@@ -580,6 +630,7 @@
                 category: '관공서/협회',
                 memo: '기계설비 유지관리 및 성능점검 교육 일정 안내 및 법정 보수교육 문의',
                 favorite: false,
+                isSample: true,
                 createdAt: '2026-09-12',
                 cardImage: ''
             }
@@ -594,20 +645,96 @@
         let deleteTargetId = null;
 
         // =========================================================================
-        // 2. 초기화 및 데이터 영구 저장 (localStorage)
+        // 2. 초기화, API 키 관리 및 데이터 영구 저장 (localStorage)
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
+            initApiKeyUI();
             loadCardsFromStorage();
             updateKPIs();
             renderCards();
         });
 
+        function getSavedApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function initApiKeyUI() {
+            const savedKey = getSavedApiKey();
+            const input = document.getElementById('geminiApiKeyInput');
+            const label = document.getElementById('apiKeyStatusBtnLabel');
+            const btn = document.getElementById('toggleApiKeyBarBtn');
+
+            if (savedKey) {
+                input.value = savedKey;
+                label.textContent = 'API 키 등록됨';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95';
+            } else {
+                label.textContent = 'API 키 설정 (미입력)';
+                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition active:scale-95';
+            }
+        }
+
+        function toggleApiKeyBar(forceOpen = null) {
+            const bar = document.getElementById('apiKeySettingsBar');
+            if (forceOpen === true) {
+                bar.classList.remove('hidden');
+            } else if (forceOpen === false) {
+                bar.classList.add('hidden');
+            } else {
+                bar.classList.toggle('hidden');
+            }
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('geminiApiKeyInput');
+            const icon = document.getElementById('apiKeyEyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash text-xs';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye text-xs';
+            }
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('geminiApiKeyInput').value.trim();
+            if (!val) {
+                showToast('유효한 Gemini API 키를 입력해 주세요.', 'error');
+                return;
+            }
+            try {
+                localStorage.setItem(API_KEY_STORAGE_KEY, val);
+                initApiKeyUI();
+                toggleApiKeyBar(false);
+                showToast('Gemini API 키가 현재 브라우저에 저장되었습니다.', 'success');
+
+                // 이미 촬영된 사진이 있다면 즉시 재판독 제안
+                if (currentScannedImageBase64) {
+                    rescanCurrentPhoto();
+                }
+            } catch (e) {
+                showToast('브라우저 저장소에 키를 저장하지 못했습니다.', 'error');
+            }
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE_KEY);
+            document.getElementById('geminiApiKeyInput').value = '';
+            initApiKeyUI();
+            showToast('저장된 API 키가 삭제되었습니다.', 'info');
+        }
+
         function loadCardsFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
+                if (raw !== null) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed)) {
                         cards = parsed;
                         return;
                     }
@@ -639,11 +766,11 @@
             saveCardsToStorage();
             updateKPIs();
             renderCards();
-            showToast('초기 샘플 명함 6건으로 복원되었습니다.', 'success');
+            showToast('초기 샘플 명함 6건이 복원되었습니다.', 'success');
         }
 
         // =========================================================================
-        // 3. 이미지 업로드, 드래그 앤 드롭, 리사이징 및 AI 판독 (Gemini API 연동)
+        // 3. 고해상도 이미지 자동 압축(1280px/JPEG 0.8) 및 Gemini Vision OCR 파이프라인
         // =========================================================================
         function handleDragOver(e) {
             e.preventDefault();
@@ -677,25 +804,23 @@
             e.target.value = ''; // 동일 파일 재선택 허용
         }
 
-        // 이미지를 캔버스로 적정 해상도(최대 1200px)로 압축 후 AI 판독 실행
+        // 고해상도 카메라 촬영 사진을 캔버스에서 가로 최대 1280px, JPEG 품질 0.8로 자동 압축
         function processCardImageFile(file) {
+            const originalSizeKB = Math.round(file.size / 1024);
             const reader = new FileReader();
+
             reader.onload = function(event) {
                 const img = new Image();
                 img.onload = async function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_DIM = 1200;
+                    const MAX_WIDTH = 1280;
                     let width = img.width;
                     let height = img.height;
 
-                    if (width > MAX_DIM || height > MAX_DIM) {
-                        if (width > height) {
-                            height = Math.round((height * MAX_DIM) / width);
-                            width = MAX_DIM;
-                        } else {
-                            width = Math.round((width * MAX_DIM) / height);
-                            height = MAX_DIM;
-                        }
+                    // 비율 유지하며 가로 최대 1280px로 리사이징
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
                     }
 
                     canvas.width = width;
@@ -703,51 +828,84 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-                    currentScannedImageBase64 = compressedDataUrl;
+                    // JPEG 품질 0.8로 경량화
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    const compressedSizeKB = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
 
-                    // 미리보기 UI 표시
-                    showImagePreview(compressedDataUrl);
-                    // Gemini API를 통한 실제 AI 명함 판독 시작
+                    currentScannedImageBase64 = compressedDataUrl;
+                    showImagePreview(
+                        compressedDataUrl,
+                        `최적화 완료: ${width}×${height}px (${originalSizeKB}KB → ${compressedSizeKB}KB)`
+                    );
+
+                    // 압축된 이미지로 Gemini API 판독 실행
                     await analyzeCardWithGemini(compressedDataUrl);
+                };
+                img.onerror = function() {
+                    showToast('이미지 파일을 읽는 중 오류가 발생했습니다.', 'error');
                 };
                 img.src = event.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function showImagePreview(dataUrl) {
+        function showImagePreview(dataUrl, compressionMetaText = '') {
             document.getElementById('previewPlaceholder').classList.add('hidden');
             document.getElementById('previewContainer').classList.remove('hidden');
             document.getElementById('cardPreviewImg').src = dataUrl;
+            document.getElementById('compressionInfoBadge').textContent = compressionMetaText;
         }
 
         function clearScanner() {
             currentScannedImageBase64 = '';
             document.getElementById('cardPreviewImg').src = '';
+            document.getElementById('compressionInfoBadge').textContent = '';
             document.getElementById('previewContainer').classList.add('hidden');
             document.getElementById('previewPlaceholder').classList.remove('hidden');
             document.getElementById('scanOverlay').classList.add('hidden');
         }
 
-        // Gemini 3 Flash Preview 모델을 사용한 실제 명함 OCR 및 구조화 추출
-        async function analyzeCardWithGemini(dataUrl) {
-            const overlay = document.getElementById('scanOverlay');
-            const statusText = document.getElementById('scanStatusText');
+        async function rescanCurrentPhoto() {
+            if (!currentScannedImageBase64) {
+                showToast('다시 판독할 명함 사진이 없습니다.', 'error');
+                return;
+            }
+            await analyzeCardWithGemini(currentScannedImageBase64);
+        }
+
+        function setOcrDiagnosticBadge(type, message) {
             const badge = document.getElementById('ocrConfidenceBadge');
+            if (type === 'success') {
+                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200';
+                badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>${escapeHTML(message)}</span>`;
+            } else if (type === 'error') {
+                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-red-700 bg-red-50 px-3 py-2 rounded-xl border border-red-200';
+                badge.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${escapeHTML(message)}</span>`;
+            } else {
+                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHTML(message)}</span>`;
+            }
+        }
 
-            overlay.classList.remove('hidden');
-            statusText.textContent = 'AI가 명함의 텍스트와 직책·연락처를 판독 중입니다...';
+        // 마크다운 코드블록(```json) 등이 섞여 와도 안전하게 JSON 추출
+        function extractCleanJSON(rawText) {
+            let cleaned = String(rawText || '').trim();
+            const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+            if (fenceMatch && fenceMatch[1]) {
+                cleaned = fenceMatch[1].trim();
+            } else {
+                const firstBrace = cleaned.indexOf('{');
+                const lastBrace = cleaned.lastIndexOf('}');
+                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+                }
+            }
+            return JSON.parse(cleaned);
+        }
 
-            const base64Data = dataUrl.split(',')[1];
-            const apiKey = ""; // 런타임 환경에서 자동 주입됨
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const prompt = `당신은 최고 수준의 한국어 비즈니스 명함 판독(OCR) AI입니다.
-첨부된 명함 이미지에서 다음 정보를 정확히 추출해 JSON 형식으로만 반환하세요.
-명함에 없는 정보는 빈 문자열("")로 두고, category는 명함의 업종을 분석해 반드시 다음 4가지 중 하나로 분류하세요:
-"설비/기계협력사", "안전/EHS", "관공서/협회", "기타"`;
-
+        // 단일 모델 호출 헬퍼 (20초 AbortController 타임아웃 적용)
+        async function callGeminiVisionModel(modelName, apiKey, base64Data, prompt) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
                 contents: [
                     {
@@ -784,46 +942,116 @@
                 }
             };
 
-            // 지수 백오프 재시도 함수
-            async function fetchWithRetry(retries = 3, delay = 1000) {
-                for (let i = 0; i < retries; i++) {
-                    try {
-                        const response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                        return await response.json();
-                    } catch (err) {
-                        if (i === retries - 1) throw err;
-                        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
-                    }
-                }
-            }
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 20000);
 
             try {
-                const result = await fetchWithRetry();
-                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!jsonText) throw new Error('응답 데이터가 비어있습니다.');
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
 
-                const parsed = JSON.parse(jsonText);
+                if (!response.ok) {
+                    const errBody = await response.text().catch(() => '');
+                    const err = new Error(`HTTP_${response.status}`);
+                    err.status = response.status;
+                    err.detail = errBody;
+                    throw err;
+                }
+
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) {
+                    const parseErr = new Error('EMPTY_RESPONSE');
+                    parseErr.code = 'PARSE_ERROR';
+                    throw parseErr;
+                }
+
+                try {
+                    return extractCleanJSON(rawText);
+                } catch (e) {
+                    const parseErr = new Error('INVALID_JSON');
+                    parseErr.code = 'PARSE_ERROR';
+                    throw parseErr;
+                }
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        // Gemini 3 Flash Preview 호출 + 실패 시 Gemini 2.5 Flash 자동 폴백 + 구체적 진단 배지
+        async function analyzeCardWithGemini(dataUrl) {
+            const apiKey = getSavedApiKey();
+
+            // 1. API 키 미입력 검사
+            if (!apiKey) {
+                toggleApiKeyBar(true);
+                const keyInput = document.getElementById('geminiApiKeyInput');
+                keyInput.focus();
+                setOcrDiagnosticBadge('error', 'API 키 미입력 — 상단 입력창에 무료 Gemini API 키를 입력해 주세요');
+                showToast('상단 API 키 설정창에 Gemini API 키를 먼저 입력해 주세요.', 'error');
+                return;
+            }
+
+            const overlay = document.getElementById('scanOverlay');
+            const statusText = document.getElementById('scanStatusText');
+            overlay.classList.remove('hidden');
+            statusText.textContent = 'AI가 명함의 텍스트와 직책·연락처를 판독 중입니다...';
+
+            const base64Data = dataUrl.split(',')[1];
+            const prompt = `당신은 최고 수준의 한국어 비즈니스 명함 판독(OCR) AI입니다.
+첨부된 명함 이미지에서 다음 정보를 정확히 추출해 JSON 형식으로만 반환하세요.
+명함에 없는 정보는 빈 문자열("")로 두고, category는 명함의 업종을 분석해 반드시 다음 4가지 중 하나로 분류하세요:
+"설비/기계협력사", "안전/EHS", "관공서/협회", "기타"`;
+
+            try {
+                let parsed = null;
+                let usedModel = 'gemini-3-flash-preview';
+
+                try {
+                    parsed = await callGeminiVisionModel('gemini-3-flash-preview', apiKey, base64Data, prompt);
+                } catch (primaryErr) {
+                    // API 키 자체 오류(400/403)가 아니라면 예비 모델(gemini-2.5-flash)로 1회 자동 재시도
+                    if (primaryErr.status === 400 || primaryErr.status === 403) {
+                        throw primaryErr;
+                    }
+                    statusText.textContent = '예비 AI 모델(gemini-2.5-flash)로 자동 재시도 중...';
+                    usedModel = 'gemini-2.5-flash';
+                    parsed = await callGeminiVisionModel('gemini-2.5-flash', apiKey, base64Data, prompt);
+                }
+
                 fillFormFields(parsed);
-
-                badge.className = 'inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200';
-                badge.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> AI 자동 판독 완료 (내용 확인 후 저장하세요)';
+                setOcrDiagnosticBadge('success', `AI 자동 판독 완료 (${usedModel}) — 아래 내용을 확인 후 저장하세요`);
                 showToast('명함 정보 자동 판독이 완료되었습니다!', 'success');
+
             } catch (error) {
-                console.warn('Gemini API 호출 폴백:', error);
-                badge.className = 'inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200';
-                badge.innerHTML = '<i class="fa-solid fa-circle-info"></i> 자동 판독 지연 — 아래 폼에 직접 입력하거나 샘플 테스트를 이용하세요';
-                showToast('네트워크 또는 API 환경으로 인해 수동 입력 모드로 전환되었습니다.', 'info');
+                let diagMsg = '응답 파싱 오류 — [현재 사진 다시 판독]을 누르거나 수동 입력해 주세요';
+
+                if (error.name === 'AbortError') {
+                    diagMsg = '네트워크 시간 초과 (20초) — 통신 상태 확인 후 [현재 사진 다시 판독]을 눌러주세요';
+                } else if (error.status === 400 || error.status === 403) {
+                    diagMsg = `API 키 오류 (${error.status}) — 상단 API 키 설정에서 유효한 키인지 확인해 주세요`;
+                    toggleApiKeyBar(true);
+                } else if (error.status === 429) {
+                    diagMsg = '무료 호출 한도 초과 (429) — 약 30초 후 [현재 사진 다시 판독]을 눌러주세요';
+                } else if (error.code === 'PARSE_ERROR') {
+                    diagMsg = '응답 파싱 오류 — 명함이 흔들렸거나 텍스트가 흐립니다. 다시 촬영하거나 수동 입력하세요';
+                } else if (error.status) {
+                    diagMsg = `서버 응답 오류 (${error.status}) — 잠시 후 [현재 사진 다시 판독]을 시도해 주세요`;
+                } else {
+                    diagMsg = '네트워크 연결 오류 — 인터넷 연결을 확인한 뒤 [현재 사진 다시 판독]을 눌러주세요';
+                }
+
+                setOcrDiagnosticBadge('error', diagMsg);
+                showToast(diagMsg, 'error');
             } finally {
                 overlay.classList.add('hidden');
             }
         }
 
-        // 샘플 명함 SVG 생성 및 시뮬레이션 판독 (API 키 없이도 즉시 테스트 가능)
+        // 샘플 명함 Canvas 생성 및 시뮬레이션 판독 (API 키 없이도 즉시 테스트 가능)
         const SAMPLE_TEST_PROFILES = [
             {
                 name: '윤태식',
@@ -836,7 +1064,7 @@
                 address: '경기도 안산시 단원구 성곡로 142 (시화공단)',
                 category: '설비/기계협력사',
                 memo: '판형 열교환기 세관·가스켓 교체, 산업용 관류보일러 세관 및 연소기 튜닝 전문',
-                bgHex: '#0F172A',
+                bgHex: '#1E3A5F',
                 accentHex: '#38BDF8'
             },
             {
@@ -850,7 +1078,7 @@
                 address: '서울특별시 서초구 강남대로 365, 대우도씨에빛 12층',
                 category: '안전/EHS',
                 memo: '소방시설 작동기능·종합정밀점검, 가스계 소화설비(IG-541/HFC-227ea) 정밀진단',
-                bgHex: '#1E293B',
+                bgHex: '#0F172A',
                 accentHex: '#F97316'
             }
         ];
@@ -860,33 +1088,28 @@
             const sample = SAMPLE_TEST_PROFILES[sampleToggleIdx % SAMPLE_TEST_PROFILES.length];
             sampleToggleIdx++;
 
-            // 고품질 가상의 한국어 명함 이미지를 Canvas로 즉시 렌더링하여 미리보기에 표시
+            // 가상의 한국어 명함 이미지를 Canvas로 즉시 렌더링하여 미리보기에 표시
             const canvas = document.createElement('canvas');
             canvas.width = 900;
             canvas.height = 500;
             const ctx = canvas.getContext('2d');
 
-            // 배경 (깔끔한 화이트 명함 카드)
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, 900, 500);
 
-            // 좌측 포인트 바
             ctx.fillStyle = sample.bgHex;
             ctx.fillRect(0, 0, 24, 500);
             ctx.fillStyle = sample.accentHex;
             ctx.fillRect(24, 0, 8, 500);
 
-            // 회사명
             ctx.fillStyle = sample.bgHex;
             ctx.font = 'bold 30px sans-serif';
             ctx.fillText(sample.company, 75, 95);
 
-            // 부서
             ctx.fillStyle = '#64748B';
             ctx.font = '600 20px sans-serif';
             ctx.fillText(sample.department, 75, 132);
 
-            // 성명 & 직책
             ctx.fillStyle = '#0F172A';
             ctx.font = 'bold 46px sans-serif';
             ctx.fillText(sample.name, 75, 225);
@@ -895,7 +1118,6 @@
             ctx.font = '600 24px sans-serif';
             ctx.fillText(sample.title, 245, 223);
 
-            // 구분선
             ctx.strokeStyle = '#E2E8F0';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -903,7 +1125,6 @@
             ctx.lineTo(825, 260);
             ctx.stroke();
 
-            // 연락처 세부정보
             ctx.fillStyle = '#334155';
             ctx.font = '500 21px sans-serif';
             ctx.fillText(`M. ${sample.mobile}    |    T. ${sample.phone}`, 75, 315);
@@ -912,32 +1133,27 @@
             ctx.font = '400 19px sans-serif';
             ctx.fillText(`A. ${sample.address}`, 75, 398);
 
-            // 하단 사업메모 태그
             ctx.fillStyle = '#F1F5F9';
             ctx.fillRect(75, 425, 750, 40);
             ctx.fillStyle = '#2563EB';
             ctx.font = 'bold 17px sans-serif';
             ctx.fillText(`분야: ${sample.memo}`, 90, 451);
 
-            const sampleDataUrl = canvas.toDataURL('image/png');
+            const sampleDataUrl = canvas.toDataURL('image/jpeg', 0.85);
             currentScannedImageBase64 = sampleDataUrl;
-            showImagePreview(sampleDataUrl);
+            showImagePreview(sampleDataUrl, '샘플 명함 이미지 (900×500px)');
 
-            // 스캔 애니메이션 연출 후 자동 입력
             const overlay = document.getElementById('scanOverlay');
             const statusText = document.getElementById('scanStatusText');
-            const badge = document.getElementById('ocrConfidenceBadge');
-
             overlay.classList.remove('hidden');
             statusText.textContent = '샘플 명함 이미지 영역 분석 및 텍스트 추출 중...';
 
             setTimeout(() => {
                 overlay.classList.add('hidden');
                 fillFormFields(sample);
-                badge.className = 'inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200';
-                badge.innerHTML = '<i class="fa-solid fa-check-circle"></i> 샘플 명함 AI 판독 완료 (신뢰도 99.4%)';
+                setOcrDiagnosticBadge('success', '샘플 명함 AI 판독 완료 (신뢰도 99.4%) — 저장 버튼을 누르면 실제 명함으로 등록됩니다');
                 showToast(`'${sample.name} (${sample.company})' 명함 판독이 완료되었습니다.`, 'success');
-            }, 1100);
+            }, 900);
         }
 
         function fillFormFields(data) {
@@ -965,7 +1181,7 @@
         }
 
         // =========================================================================
-        // 4. 명함 저장, 수정, 삭제, 즐겨찾기 토글
+        // 4. 명함 저장, 수정, 개별 삭제, 샘플 일괄 삭제, 즐겨찾기 토글
         // =========================================================================
         function saveBusinessCard(e) {
             e.preventDefault();
@@ -983,6 +1199,7 @@
                 address: document.getElementById('fieldAddress').value.trim(),
                 memo: document.getElementById('fieldMemo').value.trim(),
                 favorite: document.getElementById('fieldFavorite').checked,
+                isSample: false, // 사용자가 직접 저장한 실제 명함
                 createdAt: new Date().toISOString().slice(0, 10),
                 cardImage: currentScannedImageBase64
             };
@@ -1020,7 +1237,7 @@
             document.getElementById('editCategory').value = card.category || '기타';
             document.getElementById('editAddress').value = card.address || '';
             document.getElementById('editMemo').value = card.memo || '';
-            document.getElementById('editCreatedAt').textContent = `최초 등록일: ${card.createdAt || '-'}`;
+            document.getElementById('editCreatedAt').textContent = `최초 등록일: ${card.createdAt || '-'}${card.isSample ? ' (샘플 데이터)' : ''}`;
 
             const imgWrapper = document.getElementById('editImageWrapper');
             const imgEl = document.getElementById('editCardImage');
@@ -1066,11 +1283,13 @@
             showToast('명함 정보가 수정되었습니다.', 'success');
         }
 
+        // 개별 명함 삭제 확인 모달
         function requestDeleteCard(id) {
             const card = cards.find(c => c.id === id);
             if (!card) return;
             deleteTargetId = id;
-            document.getElementById('deleteTargetName').textContent = `[${card.company}] ${card.name} ${card.title || ''} 명함을 삭제합니다.`;
+            document.getElementById('deleteModalTitle').textContent = '명함 정보를 삭제하시겠습니까?';
+            document.getElementById('deleteTargetName').textContent = `[${card.company}] ${card.name} ${card.title || ''} 명함을 영구 삭제합니다.`;
             document.getElementById('deleteConfirmModal').classList.remove('hidden');
 
             document.getElementById('confirmDeleteBtn').onclick = () => {
@@ -1080,6 +1299,25 @@
                 renderCards();
                 closeDeleteModal();
                 showToast('명함이 삭제되었습니다.', 'info');
+            };
+        }
+
+        // 샘플 데이터 일괄 삭제 확인 모달
+        function requestDeleteAllSamples() {
+            const sampleCount = cards.filter(c => c.isSample).length;
+            if (sampleCount === 0) return;
+
+            document.getElementById('deleteModalTitle').textContent = `샘플 데이터 ${sampleCount}건을 일괄 삭제할까요?`;
+            document.getElementById('deleteTargetName').textContent = '직접 등록하신 실제 명함은 유지되며, 초기 샘플 데이터만 모두 삭제됩니다.';
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+
+            document.getElementById('confirmDeleteBtn').onclick = () => {
+                cards = cards.filter(c => !c.isSample);
+                saveCardsToStorage();
+                updateKPIs();
+                renderCards();
+                closeDeleteModal();
+                showToast(`샘플 데이터 ${sampleCount}건이 일괄 삭제되었습니다.`, 'success');
             };
         }
 
@@ -1102,13 +1340,24 @@
 
             const favCount = cards.filter(c => c.favorite).length;
             document.getElementById('kpiFavorites').innerHTML = `${favCount}<span class="text-sm font-normal text-slate-400 ml-1">명</span>`;
+
+            // 샘플 일괄 삭제 버튼 표시 여부 및 개수 갱신
+            const sampleCount = cards.filter(c => c.isSample).length;
+            const bulkBtn = document.getElementById('bulkDeleteSamplesBtn');
+            const bulkLabel = document.getElementById('bulkDeleteSamplesLabel');
+            if (sampleCount > 0) {
+                bulkBtn.classList.remove('hidden');
+                bulkLabel.textContent = `샘플 데이터 일괄 삭제 (${sampleCount})`;
+            } else {
+                bulkBtn.classList.add('hidden');
+            }
         }
 
         function setCategoryFilter(cat) {
             currentCategory = cat;
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition';
+                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1E3A5F] text-white transition';
                 } else {
                     btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
                 }
@@ -1136,10 +1385,10 @@
             const btnList = document.getElementById('btnListView');
 
             if (mode === 'card') {
-                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-900 shadow-sm transition';
+                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition';
                 btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition';
             } else {
-                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-slate-900 shadow-sm transition';
+                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition';
                 btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition';
             }
             renderCards();
@@ -1193,8 +1442,8 @@
                         <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl">
                             <i class="fa-regular fa-folder-open"></i>
                         </div>
-                        <p class="text-sm font-bold text-slate-700">조건에 일치하는 명함이 없습니다</p>
-                        <p class="text-xs text-slate-400">검색어를 변경하거나 좌측 스캐너에서 새 명함을 등록해 보세요.</p>
+                        <p class="text-sm font-bold text-slate-700">등록된 명함이 없거나 검색 결과가 없습니다</p>
+                        <p class="text-xs text-slate-400">좌측 AI 스캐너에서 명함을 촬영하거나 업로드해 첫 명함을 등록해 보세요.</p>
                     </div>
                 `;
                 return;
@@ -1205,11 +1454,17 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         ${filtered.map(card => `
                             <article class="group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all p-4 flex flex-col justify-between space-y-3.5 relative">
-                                <!-- 상단: 카테고리 배지 + 즐겨찾기/상세/삭제 -->
+                                <!-- 상단: 카테고리 배지 + 샘플 배지 + 즐겨찾기/상세/삭제 -->
                                 <div class="flex items-start justify-between gap-2">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${getCategoryBadgeStyle(card.category)}">
-                                        ${escapeHTML(card.category)}
-                                    </span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${getCategoryBadgeStyle(card.category)}">
+                                            ${escapeHTML(card.category)}
+                                        </span>
+                                        ${card.isSample ? `
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
+                                            샘플
+                                        </span>` : ''}
+                                    </div>
                                     <div class="flex items-center gap-1">
                                         <button type="button" onclick="toggleFavorite('${card.id}')" title="즐겨찾기" class="p-1.5 rounded-lg hover:bg-slate-100 transition">
                                             <i class="${card.favorite ? 'fa-solid fa-star text-orange-400' : 'fa-regular fa-star text-slate-400'}"></i>
@@ -1227,7 +1482,7 @@
                                 <div onclick="openDetailModal('${card.id}')" class="cursor-pointer space-y-1">
                                     <p class="text-xs font-bold text-blue-600 truncate">${escapeHTML(card.company)} ${card.department ? `<span class="text-slate-400 font-medium">· ${escapeHTML(card.department)}</span>` : ''}</p>
                                     <div class="flex items-baseline gap-2">
-                                        <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(card.name)}</h3>
+                                        <h3 class="text-lg font-extrabold text-[#1E3A5F]">${escapeHTML(card.name)}</h3>
                                         <span class="text-xs font-semibold text-slate-500 truncate">${escapeHTML(card.title)}</span>
                                     </div>
                                 </div>
@@ -1261,7 +1516,7 @@
 
                                 <!-- 하단 원클릭 액션 버튼 바 -->
                                 <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-100">
-                                    <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                    <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" class="py-2 px-2 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                                         <i class="fa-solid fa-phone text-emerald-400 text-[11px]"></i>
                                         <span>전화걸기</span>
                                     </a>
@@ -1307,7 +1562,10 @@
                                             </button>
                                         </td>
                                         <td class="py-3 px-3 cursor-pointer" onclick="openDetailModal('${card.id}')">
-                                            <div class="font-bold text-slate-900 text-sm">${escapeHTML(card.name)}</div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="font-bold text-[#1E3A5F] text-sm">${escapeHTML(card.name)}</span>
+                                                ${card.isSample ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">샘플</span>` : ''}
+                                            </div>
                                             <div class="text-slate-500">${escapeHTML(card.title)}</div>
                                         </td>
                                         <td class="py-3 px-3 cursor-pointer" onclick="openDetailModal('${card.id}')">
@@ -1325,7 +1583,7 @@
                                         </td>
                                         <td class="py-3 px-3 text-right">
                                             <div class="inline-flex items-center gap-1">
-                                                <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" title="전화걸기" class="p-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition">
+                                                <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" title="전화걸기" class="p-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-slate-700 transition">
                                                     <i class="fa-solid fa-phone text-[11px]"></i>
                                                 </a>
                                                 ${card.email ? `
