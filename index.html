@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- API 키 없이 브라우저에서 무제한 무료 작동하는 내장 OCR 엔진 (Tesseract.js v5) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg-main: #F4F6F9;
@@ -101,11 +103,11 @@
     .ocr-badge {
       font-size: 11px;
       font-weight: 700;
-      background: var(--blue-soft);
-      color: var(--blue);
+      background: var(--green-soft);
+      color: var(--green);
       padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid #BFDBFE;
+      border: 1px solid #A7F3D0;
     }
 
     .brand-title-wrap p {
@@ -167,6 +169,16 @@
       background: #1D4ED8;
     }
 
+    .btn-green {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green);
+    }
+
+    .btn-green:hover {
+      background: #047857;
+    }
+
     .btn-coral {
       background: var(--coral);
       color: #FFFFFF;
@@ -188,15 +200,15 @@
     }
 
     .btn-key-unset {
-      background: var(--coral-soft);
-      color: #C2410C;
-      border-color: #FED7AA;
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      border-color: #CBD5E1;
     }
 
     .btn-key-set {
-      background: var(--green-soft);
-      color: var(--green);
-      border-color: #A7F3D0;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: #BFDBFE;
     }
 
     /* API Key Drawer */
@@ -305,7 +317,7 @@
     /* Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 440px 1fr;
+      grid-template-columns: 450px 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -341,7 +353,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--blue);
+      background: var(--green);
     }
 
     /* Capture Buttons */
@@ -398,7 +410,7 @@
 
     .capture-btn .cap-sub {
       font-size: 11px;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     /* Preview Box */
@@ -438,13 +450,15 @@
     .scan-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 41, 66, 0.72);
+      background: rgba(15, 41, 66, 0.78);
       color: #FFFFFF;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
       font-size: 13.5px;
       font-weight: 700;
     }
@@ -480,6 +494,13 @@
     .preview-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .preview-actions .btn {
+      padding: 6px 10px;
+      font-size: 12px;
     }
 
     .status-banner {
@@ -512,6 +533,32 @@
       background: var(--red-soft);
       color: #991B1B;
       border: 1px solid #FECACA;
+    }
+
+    /* Raw OCR Text Box */
+    .raw-ocr-details {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .raw-ocr-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .raw-ocr-pre {
+      margin: 6px 0 0;
+      padding: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow-y: auto;
+      font-family: inherit;
+      font-size: 11.5px;
     }
 
     /* Form */
@@ -966,13 +1013,13 @@
       <div class="brand-box">
         <div class="brand-icon">명</div>
         <div class="brand-title-wrap">
-          <h1>AI 명함 자동 판독 및 명함관리록 대시보드 <span class="ocr-badge">Gemini Vision OCR</span></h1>
-          <p>스마트폰·태블릿 카메라 촬영 및 명함 이미지 자동 인식 데이터베이스</p>
+          <h1>AI 명함 자동 판독 및 명함관리록 대시보드 <span class="ocr-badge">내장 무료 OCR + Gemini 선택 지원</span></h1>
+          <p>API 키 없이 바로 인식되는 내장 OCR 기본 탑재 · 명함관리 데이터베이스</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="toggleApiBtn" class="btn btn-key-unset" onclick="toggleApiDrawer()">🔑 API 키 설정 (미입력)</button>
+        <button type="button" id="toggleApiBtn" class="btn btn-key-unset" onclick="toggleApiDrawer()">🔑 Gemini 키 설정 (선택)</button>
         <button type="button" class="btn" onclick="exportCSV()">📥 CSV 내보내기</button>
         <button type="button" class="btn" onclick="restoreSamples()">↻ 샘플 복원</button>
       </div>
@@ -982,10 +1029,10 @@
     <div id="apiDrawer" class="api-drawer">
       <div class="api-drawer-inner">
         <div class="api-help">
-          🛡️ 무료 Google Gemini API 키를 입력하면 현재 기기 브라우저에만 안전하게 저장됩니다.
+          💡 기본 판독은 <strong>API 키 없이 무제한 무료 내장 OCR</strong>로 작동합니다. 추가로 고정밀 Gemini AI 판독을 원할 때만 키를 입력하세요.
         </div>
         <div class="api-input-group">
-          <input type="password" id="apiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력" autocomplete="off" />
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력 (선택 사항)" autocomplete="off" />
           <button type="button" class="btn btn-blue" onclick="saveApiKey()">키 저장</button>
           <button type="button" class="btn" onclick="clearApiKey()">삭제</button>
         </div>
@@ -1034,8 +1081,8 @@
       <!-- Left: Scanner & Form -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title"><span class="dot"></span>AI 명함 스캔 및 자동 판독기</h2>
-          <button type="button" class="btn btn-coral" style="padding:6px 11px; font-size:12px;" onclick="runSampleSimulation()">⚡ 샘플 명함 판독 테스트</button>
+          <h2 class="panel-title"><span class="dot"></span>명함 스캔 및 자동 판독기</h2>
+          <button type="button" class="btn btn-coral" style="padding:6px 11px; font-size:12px;" onclick="runSampleSimulation()">⚡ 샘플 명함 테스트</button>
         </div>
 
         <!-- Hidden File Inputs -->
@@ -1046,13 +1093,13 @@
           <div class="capture-btn capture-camera" onclick="document.getElementById('cameraInput').click()">
             <div class="cap-icon">📷</div>
             <div class="cap-main">카메라로 바로 촬영</div>
-            <div class="cap-sub">자동 해상도 최적화 지원</div>
+            <div class="cap-sub">촬영 즉시 내장 무료 OCR 자동 판독</div>
           </div>
 
           <div class="capture-btn capture-upload" onclick="document.getElementById('galleryInput').click()">
             <div class="cap-icon">🖼️</div>
             <div class="cap-main">명함 이미지 업로드</div>
-            <div class="cap-sub">갤러리·스캔 파일 선택</div>
+            <div class="cap-sub">갤러리·스캔 파일 자동 인식</div>
           </div>
         </div>
 
@@ -1062,19 +1109,26 @@
             <img id="previewImg" src="" alt="명함 미리보기" />
             <div id="scanOverlay" class="scan-overlay">
               <div class="spinner"></div>
-              <div>AI가 명함 정보를 판독하고 있습니다...</div>
+              <div id="scanProgressText">내장 무료 OCR로 명함 글자를 읽고 있습니다...</div>
             </div>
           </div>
 
           <div class="preview-meta">
             <span id="imageMetaText">최적화 완료</span>
-            <div class="preview-actions">
-              <button type="button" class="btn btn-blue" style="padding:5px 10px; font-size:12px;" onclick="reanalyzeCurrentImage()">🔄 현재 사진 다시 판독</button>
-              <button type="button" class="btn" style="padding:5px 9px; font-size:12px;" onclick="clearPreview()">🗑️ 지우기</button>
-            </div>
+          </div>
+
+          <div class="preview-actions">
+            <button type="button" class="btn btn-green" onclick="analyzeWithBuiltInOCR()">🔍 내장 OCR 재판독 (무료·무제한)</button>
+            <button type="button" class="btn btn-blue" onclick="analyzeWithGeminiAI()">✨ Gemini AI 정밀 판독</button>
+            <button type="button" class="btn" onclick="clearPreview()">🗑️ 지우기</button>
           </div>
 
           <div id="statusBanner" class="status-banner"></div>
+
+          <details id="rawOcrBox" class="raw-ocr-details" style="display:none;">
+            <summary>📄 인식된 원본 텍스트 보기 (필요시 복사)</summary>
+            <pre id="rawOcrText" class="raw-ocr-pre"></pre>
+          </details>
         </div>
 
         <!-- Extracted Form -->
@@ -1197,6 +1251,7 @@
     let currentCategory = '전체';
     let onlyFavorites = false;
     let viewMode = 'card';
+    let currentOptimizedDataUrl = '';
     let currentOptimizedBase64 = '';
     let currentOptimizedMime = 'image/jpeg';
 
@@ -1296,7 +1351,7 @@
       window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
 
-    /* API Key Management */
+    /* API Key Management (Optional) */
     function toggleApiDrawer(forceOpen) {
       const drawer = document.getElementById('apiDrawer');
       if (typeof forceOpen === 'boolean') {
@@ -1319,7 +1374,7 @@
       localStorage.setItem(API_KEY_STORAGE, val);
       updateApiKeyUI();
       toggleApiDrawer(false);
-      showToast('Gemini API 키가 현재 브라우저에 저장되었습니다.');
+      showToast('Gemini API 키가 저장되었습니다.');
     }
 
     function clearApiKey() {
@@ -1334,14 +1389,14 @@
       const btn = document.getElementById('toggleApiBtn');
       if (key) {
         btn.className = 'btn btn-key-set';
-        btn.textContent = '🔑 API 키 등록됨';
+        btn.textContent = '🔑 Gemini 키 등록됨';
       } else {
         btn.className = 'btn btn-key-unset';
-        btn.textContent = '🔑 API 키 설정 (미입력)';
+        btn.textContent = '🔑 Gemini 키 설정 (선택)';
       }
     }
 
-    /* Image Compression & OCR */
+    /* Image Compression */
     function setStatusBanner(type, text) {
       const banner = document.getElementById('statusBanner');
       if (!text) {
@@ -1353,7 +1408,7 @@
       banner.textContent = text;
     }
 
-    function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
+    function compressImageFile(file, maxWidth = 1280, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -1398,7 +1453,8 @@
       event.target.value = '';
 
       try {
-        const optimized = await compressImageFile(file, 1280, 0.8);
+        const optimized = await compressImageFile(file, 1280, 0.85);
+        currentOptimizedDataUrl = optimized.dataUrl;
         currentOptimizedBase64 = optimized.base64;
         currentOptimizedMime = optimized.mimeType;
 
@@ -1406,58 +1462,256 @@
         document.getElementById('imageMetaText').textContent = optimized.metaText;
         document.getElementById('previewBox').classList.add('active');
 
-        await analyzeCurrentImage();
+        // 2번 사양: 사진 촬영·업로드 시 무조건 내장 무료 OCR(키 불필요) 자동 실행
+        await analyzeWithBuiltInOCR();
       } catch (err) {
         setStatusBanner('error', `⚠️ ${err.message}`);
       }
     }
 
-    async function reanalyzeCurrentImage() {
-      if (!currentOptimizedBase64) {
-        showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
-        return;
-      }
-      await analyzeCurrentImage();
-    }
-
     function clearPreview() {
+      currentOptimizedDataUrl = '';
       currentOptimizedBase64 = '';
       document.getElementById('previewImg').src = '';
       document.getElementById('previewBox').classList.remove('active');
+      document.getElementById('rawOcrBox').style.display = 'none';
+      document.getElementById('rawOcrText').textContent = '';
       setStatusBanner('', '');
     }
 
-    async function analyzeCurrentImage() {
+    /* Built-in Free OCR (Tesseract.js - No API Key Needed) */
+    async function analyzeWithBuiltInOCR() {
+      if (!currentOptimizedDataUrl) {
+        showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
+        return;
+      }
+
+      if (typeof Tesseract === 'undefined') {
+        setStatusBanner('error', '⚠️ 내장 OCR 엔진 로딩 중입니다. 인터넷 연결을 확인한 뒤 잠시 후 다시 눌러주세요.');
+        return;
+      }
+
       const overlay = document.getElementById('scanOverlay');
+      const progressText = document.getElementById('scanProgressText');
       overlay.classList.add('active');
-      setStatusBanner('info', '⏳ Gemini Vision AI가 명함 텍스트를 분석 중입니다...');
+      progressText.textContent = '내장 무료 OCR 엔진 준비 중...';
+      setStatusBanner('info', '⏳ API 키 없이 브라우저 내장 OCR로 한국어·영문 명함을 판독 중입니다...');
 
       try {
-        const extracted = await callGeminiVision(currentOptimizedBase64, currentOptimizedMime);
-        fillFormWithData(extracted);
-        setStatusBanner('success', '✅ AI 자동 판독 완료! 아래 입력된 내용을 확인 후 [명함관리록에 저장하기]를 눌러주세요.');
-        showToast('명함 정보가 자동으로 입력되었습니다.');
-      } catch (err) {
-        const rawMsg = err.message || '알 수 없는 오류가 발생했습니다.';
-        const parts = rawMsg.split('|');
-        const code = parts[0];
-        const detail = parts[1] || rawMsg;
+        const worker = await Tesseract.createWorker('kor+eng', 1, {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              progressText.textContent = `내장 OCR 글자 인식 중... ${pct}%`;
+            } else if (m.status === 'loading language traineddata') {
+              progressText.textContent = '한국어·영어 인식 데이터 불러오는 중...';
+            }
+          }
+        });
 
-        if (code === 'NO_API_KEY') {
-          toggleApiDrawer(true);
+        const ret = await worker.recognize(currentOptimizedDataUrl);
+        await worker.terminate();
+
+        const rawText = (ret && ret.data && ret.data.text) ? ret.data.text.trim() : '';
+        document.getElementById('rawOcrText').textContent = rawText || '(인식된 텍스트 없음)';
+        document.getElementById('rawOcrBox').style.display = 'block';
+
+        if (!rawText) {
+          setStatusBanner('error', '⚠️ 사진에서 글자를 찾지 못했습니다. 밝은 곳에서 명함이 꽉 차게 다시 촬영해 주세요.');
+          return;
         }
-        setStatusBanner('error', `⛔ ${detail}`);
+
+        const parsed = parseKoreanBusinessCardText(rawText);
+        fillFormWithData(parsed);
+
+        setStatusBanner('success', '✅ 내장 무료 OCR 판독 완료! 아래 자동 입력된 내용을 확인·보완한 뒤 저장하세요.');
+        showToast('내장 OCR로 명함 정보가 입력되었습니다.');
+      } catch (err) {
+        setStatusBanner('error', `⛔ 내장 OCR 오류: ${err.message || '다시 시도해 주세요.'}`);
       } finally {
         overlay.classList.remove('active');
       }
     }
 
-    async function callGeminiVision(base64Data, mimeType) {
-      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
-      if (!apiKey) {
-        throw new Error('NO_API_KEY|API 키 미입력 — 상단 [API 키 설정]에 무료 Gemini API 키를 저장해 주세요');
+    /* Heuristic Parser for Korean/English Business Cards */
+    function parseKoreanBusinessCardText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.replace(/[|│┃]/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(l => l.length >= 2);
+
+      let email = '';
+      let mobile = '';
+      let phone = '';
+      let address = '';
+      let company = '';
+      let department = '';
+      let position = '';
+      let name = '';
+      const memoLines = [];
+
+      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+      const mobileRegex = /(01[016789])[-.\s]?(\d{3,4})[-.\s]?(\d{4})/;
+      const phoneRegex = /(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/;
+
+      const positionKeywords = [
+        '대표이사', '대표', '사장', '부사장', '전무이사', '전무', '상무이사', '상무',
+        '이사', '본부장', '실장', '소장', '지사장', '센터장', '팀장', '파트장',
+        '부장', '차장', '과장', '대리', '주임', '사원', '주무관', '사무관',
+        '책임연구원', '선임연구원', '연구원', '기술사', '기사', '지도사', '매니저'
+      ];
+
+      const companyKeywords = [
+        '(주)', '㈜', '주식회사', '(유)', '유한회사', '엔지니어링', '건설', '설비',
+        '기계', '전기', '소방', '산업', '테크', '시스템', '기술', '공업', '종합',
+        '연구원', '기술원', '협회', '공단', '공사', '구청', '시청', '센터'
+      ];
+
+      const addressKeywords = [
+        '특별시', '광역시', '특별자치', '경기도', '강원', '충청', '전라', '경상', '제주',
+        '서울', '인천', '부산', '대구', '대전', '광주', '울산', '수원', '성남', '용인',
+        '테헤란로', '강남구', '서초구', '송파구', '영등포구', '금천구', '구로구',
+        '번길', '로 ', '길 ', '동 ', '층', '호'
+      ];
+
+      lines.forEach(line => {
+        // 1. Email
+        const em = line.match(emailRegex);
+        if (em && !email) {
+          email = em[0];
+          return;
+        }
+
+        // 2. Mobile & Landline
+        const mob = line.match(mobileRegex);
+        if (mob) {
+          if (!mobile) {
+            mobile = `${mob[1]}-${mob[2]}-${mob[3]}`;
+          }
+          const rest = line.replace(mob[0], '');
+          const subPh = rest.match(phoneRegex);
+          if (subPh && !phone && !subPh[1].startsWith('01')) {
+            phone = `${subPh[1]}-${subPh[2]}-${subPh[3]}`;
+          }
+          return;
+        }
+
+        const ph = line.match(phoneRegex);
+        if (ph && !ph[1].startsWith('01')) {
+          if (!phone && !/fax|팩스|f\./i.test(line)) {
+            phone = `${ph[1]}-${ph[2]}-${ph[3]}`;
+          } else if (!phone) {
+            phone = `${ph[1]}-${ph[2]}-${ph[3]}`;
+          }
+          return;
+        }
+
+        // 3. Address
+        if (!address && addressKeywords.some(k => line.includes(k)) && /\d/.test(line)) {
+          address = line.replace(/^(주소|본사|사업장|Add|Address)[:.\s]*/i, '').trim();
+          return;
+        }
+
+        // 4. Company
+        if (!company && companyKeywords.some(k => line.includes(k))) {
+          company = line;
+          return;
+        }
+
+        // 5. Department
+        if (!department && /(부서|사업부|기술부|영업부|관리부|공무팀|설비팀|안전팀|팀|실)$/.test(line) && line.length <= 18) {
+          department = line;
+          return;
+        }
+
+        // 6. Position & Name
+        const matchedPos = positionKeywords.find(p => line.includes(p));
+        if (matchedPos && !position) {
+          position = matchedPos;
+          const possibleName = line
+            .replace(matchedPos, '')
+            .replace(/[^가-힣\s]/g, '')
+            .replace(/\s+/g, '')
+            .trim();
+          if (!name && possibleName.length >= 2 && possibleName.length <= 4) {
+            name = possibleName;
+          }
+          return;
+        }
+
+        // Pure Korean 3-char name candidate
+        const compactKor = line.replace(/\s+/g, '');
+        if (!name && /^[가-힣]{3}$/.test(compactKor)) {
+          name = compactKor;
+          return;
+        }
+
+        if (line.length >= 4 && !/^www\.|^http/i.test(line)) {
+          memoLines.push(line);
+        }
+      });
+
+      // Category inference
+      const fullText = rawText.toLowerCase();
+      let category = '기타';
+      if (/안전|ehs|보건|위험물|소방|방재|중대재해/.test(fullText)) {
+        category = '안전/EHS';
+      } else if (/구청|시청|협회|공단|공사|연구원|기술원|센터/.test(fullText)) {
+        category = '관공서/협회';
+      } else if (/기계|설비|공조|냉동|보일러|펌프|밸브|배관|엔지니어링|플랜트|전기/.test(fullText)) {
+        category = '설비/기계협력사';
       }
 
+      return {
+        name,
+        position,
+        company,
+        department,
+        mobile,
+        phone,
+        email,
+        address,
+        category,
+        memo: memoLines.slice(0, 2).join(' / ')
+      };
+    }
+
+    /* Optional Gemini Vision AI OCR */
+    async function analyzeWithGeminiAI() {
+      if (!currentOptimizedBase64) {
+        showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
+        return;
+      }
+
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      if (!apiKey) {
+        toggleApiDrawer(true);
+        setStatusBanner('error', '🔑 Gemini AI 정밀 판독을 쓰려면 상단에 API 키를 입력하거나, 왼쪽 초록색 [내장 OCR 재판독] 버튼을 사용해 주세요.');
+        return;
+      }
+
+      const overlay = document.getElementById('scanOverlay');
+      const progressText = document.getElementById('scanProgressText');
+      overlay.classList.add('active');
+      progressText.textContent = 'Gemini Vision AI 정밀 판독 중...';
+      setStatusBanner('info', '⏳ Gemini AI가 명함 문맥을 정밀 분석 중입니다...');
+
+      try {
+        const extracted = await callGeminiVision(currentOptimizedBase64, currentOptimizedMime, apiKey);
+        fillFormWithData(extracted);
+        setStatusBanner('success', '✨ Gemini AI 정밀 판독 완료! 아래 내용을 확인 후 저장하세요.');
+        showToast('Gemini AI 판독이 완료되었습니다.');
+      } catch (err) {
+        const rawMsg = err.message || '알 수 없는 오류가 발생했습니다.';
+        const parts = rawMsg.split('|');
+        const detail = parts[1] || rawMsg;
+        setStatusBanner('error', `⛔ ${detail} (대신 [내장 OCR 재판독] 버튼으로 무료 인식 가능)`);
+      } finally {
+        overlay.classList.remove('active');
+      }
+    }
+
+    async function callGeminiVision(base64Data, mimeType, apiKey) {
       const promptText = `첨부된 명함 이미지를 판독하여 반드시 아래 JSON 형식으로만 응답하세요. 마크다운 백틱이나 부가 설명은 절대 포함하지 마세요.
 {
   "name": "성명",
@@ -1509,7 +1763,7 @@
             throw new Error(`AUTH_ERR|API 키·권한 오류 (${response.status}): ${serverMsg || '키 값을 확인하세요'}`);
           }
           if (response.status === 429) {
-            throw new Error(`RATE_LIMIT|할당량 초과 (429): ${serverMsg || '잠시 후 다시 판독을 눌러주세요'}`);
+            throw new Error(`RATE_LIMIT|할당량 초과 (429): ${serverMsg || '한도 초과'}`);
           }
           throw new Error(`HTTP_ERR|서버 응답 오류 (${response.status}): ${serverMsg || '잠시 후 재시도하세요'}`);
         }
@@ -1517,7 +1771,7 @@
         const result = await response.json();
         const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawText) {
-          throw new Error('EMPTY_RES|AI 응답이 비어 있습니다. 명함이 잘 보이도록 다시 촬영해 주세요.');
+          throw new Error('EMPTY_RES|AI 응답이 비어 있습니다.');
         }
 
         const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1529,7 +1783,7 @@
       } catch (err) {
         clearTimeout(timeoutId);
         if (err.name === 'AbortError') {
-          throw new Error('TIMEOUT|네트워크 응답 시간 초과 (20초) — [현재 사진 다시 판독]을 눌러주세요');
+          throw new Error('TIMEOUT|네트워크 응답 시간 초과 (20초)');
         }
         throw err;
       }
@@ -1550,61 +1804,45 @@
       document.getElementById('fCategory').value = validCats.includes(data.category) ? data.category : '기타';
     }
 
-    /* Sample Card Simulation */
-    function runSampleSimulation() {
+    /* Sample Card Simulation (Tests Real Built-in OCR) */
+    async function runSampleSimulation() {
       const canvas = document.createElement('canvas');
-      canvas.width = 900;
-      canvas.height = 500;
+      canvas.width = 1000;
+      canvas.height = 560;
       const ctx = canvas.getContext('2d');
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, 900, 500);
+      ctx.fillRect(0, 0, 1000, 560);
       ctx.fillStyle = '#0F2942';
-      ctx.fillRect(0, 0, 24, 500);
-
-      ctx.fillStyle = '#2563EB';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('(주)태성열교환기·보일러기술', 64, 90);
+      ctx.fillRect(0, 0, 24, 560);
 
       ctx.fillStyle = '#111827';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText('강동현', 64, 175);
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText('(주)태성열교환기보일러기술', 64, 95);
 
-      ctx.fillStyle = '#4B5563';
-      ctx.font = '600 24px sans-serif';
-      ctx.fillText('기술영업부 이사 / 에너지관리기사', 210, 175);
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText('강동현', 64, 185);
 
-      ctx.fillStyle = '#374151';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('M. 010-5412-9083   |   T. 02-6210-4400', 64, 260);
-      ctx.fillText('E. dh.kang@taesungboiler.co.kr', 64, 305);
-      ctx.fillText('서울특별시 영등포구 선유로 146, 504호', 64, 350);
-      ctx.fillStyle = '#6B7280';
-      ctx.font = '20px sans-serif';
-      ctx.fillText('판형열교환기 세관·가스켓 교체 및 스팀트랩·감압변 정비 전문', 64, 415);
+      ctx.font = '600 28px sans-serif';
+      ctx.fillText('기술영업부 이사', 235, 185);
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      ctx.font = '24px sans-serif';
+      ctx.fillText('010-5412-9083', 64, 275);
+      ctx.fillText('02-6210-4400', 64, 320);
+      ctx.fillText('dh.kang@taesungboiler.co.kr', 64, 365);
+      ctx.fillText('서울특별시 영등포구 선유로 146, 504호', 64, 415);
+      ctx.fillText('판형열교환기 세관 및 스팀트랩 정비 전문', 64, 470);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      currentOptimizedDataUrl = dataUrl;
       currentOptimizedBase64 = dataUrl.split(',')[1];
       currentOptimizedMime = 'image/jpeg';
 
       document.getElementById('previewImg').src = dataUrl;
-      document.getElementById('imageMetaText').textContent = '샘플 명함 이미지 생성됨 (900×500px)';
+      document.getElementById('imageMetaText').textContent = '샘플 명함 이미지 생성됨 (1000×560px)';
       document.getElementById('previewBox').classList.add('active');
 
-      fillFormWithData({
-        name: '강동현',
-        position: '이사 / 에너지관리기사',
-        company: '(주)태성열교환기·보일러기술',
-        department: '기술영업부',
-        mobile: '010-5412-9083',
-        phone: '02-6210-4400',
-        email: 'dh.kang@taesungboiler.co.kr',
-        address: '서울특별시 영등포구 선유로 146, 504호',
-        category: '설비/기계협력사',
-        memo: '판형열교환기 세관·가스켓 교체 및 스팀트랩·감압변 정비 전문'
-      });
-
-      setStatusBanner('success', '⚡ 샘플 명함 판독 테스트 완료! 하단 저장 버튼을 누르면 명함관리록에 추가됩니다.');
+      await analyzeWithBuiltInOCR();
     }
 
     /* CRUD Operations */
