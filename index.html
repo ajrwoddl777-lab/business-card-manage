@@ -1,1712 +1,1906 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 명함 자동 판독 및 명함관리록 대시보드</title>
-    <!-- Tailwind CSS 로드 -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <!-- Font Awesome 아이콘 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-                    },
-                    colors: {
-                        bgMain: '#F4F6F9',
-                        navyPrimary: '#1E3A5F',
-                        navyDark: '#0F172A',
-                        accentBlue: '#2563EB',
-                        accentCoral: '#F97316',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #F4F6F9;
-            color: #1E3A5F;
-            font-family: 'Pretendard', 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* 스캔 애니메이션 레이저 라인 */
-        @keyframes scanLine {
-            0% { top: 0%; opacity: 0.2; }
-            50% { top: 96%; opacity: 1; }
-            100% { top: 0%; opacity: 0.2; }
-        }
-        .scanning-bar {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #2563EB, #38BDF8, #2563EB, transparent);
-            box-shadow: 0 0 12px 2px rgba(37, 99, 235, 0.7);
-            animation: scanLine 1.8s ease-in-out infinite;
-        }
-        /* 커스텀 스크롤바 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F1F5F9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 명함 자동 판독 및 명함관리록 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --navy: #0F2942;
+      --navy-hover: #1A3D61;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --coral: #F97316;
+      --coral-soft: #FFF7ED;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --border: #E5E7EB;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 41, 66, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .top-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ocr-badge {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #BFDBFE;
+    }
+
+    .brand-title-wrap p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #F9FAFB;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-hover);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .btn-blue:hover {
+      background: #1D4ED8;
+    }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #FFFFFF;
+      border-color: var(--coral);
+    }
+
+    .btn-coral:hover {
+      background: #EA580C;
+    }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #FECACA;
+    }
+
+    .btn-danger-soft:hover {
+      background: #FEE2E2;
+    }
+
+    .btn-key-unset {
+      background: var(--coral-soft);
+      color: #C2410C;
+      border-color: #FED7AA;
+    }
+
+    .btn-key-set {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #A7F3D0;
+    }
+
+    /* API Key Drawer */
+    .api-drawer {
+      background: #F8FAFC;
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      display: none;
+    }
+
+    .api-drawer.open {
+      display: block;
+    }
+
+    .api-drawer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .api-help {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .api-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 520px;
+      min-width: 260px;
+    }
+
+    .api-input-group input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+
+    .kpi-value span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    /* Capture Buttons */
+    .capture-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .capture-btn {
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 92px;
+    }
+
+    .capture-camera {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: 1px solid var(--blue);
+    }
+
+    .capture-camera:hover {
+      background: #1D4ED8;
+    }
+
+    .capture-upload {
+      background: #F8FAFC;
+      color: var(--text-primary);
+      border: 1.5px dashed #CBD5E1;
+    }
+
+    .capture-upload:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .capture-btn .cap-icon {
+      font-size: 22px;
+    }
+
+    .capture-btn .cap-main {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .capture-btn .cap-sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    /* Preview Box */
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .preview-box.active {
+      display: block;
+    }
+
+    .preview-img-wrap {
+      position: relative;
+      width: 100%;
+      max-height: 220px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 41, 66, 0.72);
+      color: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .scan-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-banner {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      word-break: break-word;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.info {
+      background: var(--blue-soft);
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+
+    .status-banner.success {
+      background: var(--green-soft);
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .status-banner.error {
+      background: var(--red-soft);
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+
+    /* Form */
+    .form-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .clear-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .clear-link:hover {
+      color: var(--red);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-group label .req {
+      color: var(--coral);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #D1D5DB;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #FFFFFF;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    .form-submit-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .form-submit-row .btn-navy {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    /* Right Database Panel */
+    .db-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border: 1px solid #D1D5DB;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      background: #F9FAFB;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .search-box .s-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .chip.fav-active {
+      background: var(--coral-soft);
+      color: #C2410C;
+      border-color: #FDBA74;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .view-toggle button {
+      border: none;
+      background: #FFFFFF;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .view-toggle button.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Card Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .biz-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .biz-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .sample-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #F3F4F6;
+      color: #6B7280;
+      border: 1px solid #E5E7EB;
+    }
+
+    .card-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: #F3F4F6;
+      color: var(--text-primary);
+    }
+
+    .icon-btn.starred {
+      color: var(--coral);
+    }
+
+    .company-line {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-top: 6px;
+    }
+
+    .person-line {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .person-line span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .info-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .memo-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-left: 3px solid #CBD5E1;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid #F3F4F6;
+    }
+
+    .card-actions a,
+    .card-actions button {
+      text-decoration: none;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .card-actions a.call-btn {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Table View */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #F8FAFC;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 12px;
+    }
+
+    tr:hover td {
+      background: #F9FAFB;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-inner {
+        padding: 12px 14px;
+      }
+      .container {
+        padding: 14px;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-    <!-- 상단 네비게이션 및 헤더 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-[#1E3A5F] text-white flex items-center justify-center shadow-md">
-                    <i class="fa-solid fa-id-card-clip text-lg text-blue-300"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold text-[#1E3A5F] tracking-tight">AI 명함 자동 판독 및 명함관리록 대시보드</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gemini Vision OCR
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-500">스마트폰·태블릿 카메라 촬영 및 명함 이미지 자동 인식 데이터베이스</p>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- API 키 설정 토글 버튼 -->
-                <button type="button" id="toggleApiKeyBarBtn" onclick="toggleApiKeyBar()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition active:scale-95">
-                    <i class="fa-solid fa-key"></i>
-                    <span id="apiKeyStatusBtnLabel">API 키 설정</span>
-                </button>
-
-                <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <span>CSV 내보내기</span>
-                </button>
-
-                <button type="button" onclick="resetToSampleData()" title="초기 샘플 데이터 복원" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition active:scale-95">
-                    <i class="fa-solid fa-rotate-right"></i>
-                    <span class="hidden md:inline">샘플 복원</span>
-                </button>
-            </div>
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-icon">명</div>
+        <div class="brand-title-wrap">
+          <h1>AI 명함 자동 판독 및 명함관리록 대시보드 <span class="ocr-badge">Gemini Vision OCR</span></h1>
+          <p>스마트폰·태블릿 카메라 촬영 및 명함 이미지 자동 인식 데이터베이스</p>
         </div>
+      </div>
 
-        <!-- 접이식 Gemini API 키 설정 바 -->
-        <div id="apiKeySettingsBar" class="hidden bg-slate-50 border-t border-slate-200">
-            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                <div class="flex items-center gap-2 text-xs text-slate-600">
-                    <i class="fa-solid fa-shield-halved text-blue-600 text-sm"></i>
-                    <span>무료 <strong>Google Gemini API 키</strong>를 입력하면 현재 기기 브라우저에만 안전하게 저장됩니다.</span>
-                </div>
-                <div class="flex items-center gap-2 flex-1 sm:max-w-lg">
-                    <div class="relative flex-1">
-                        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력" class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <button type="button" onclick="toggleApiKeyVisibility()" title="키 표시/숨기기" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i id="apiKeyEyeIcon" class="fa-regular fa-eye text-xs"></i>
-                        </button>
-                    </div>
-                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">
-                        키 저장
-                    </button>
-                    <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition whitespace-nowrap">
-                        삭제
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 메인 컨테이너 -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
-
-        <!-- 상단 요약 KPI 카드 영역 -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="요약 통계">
-            <!-- KPI 1: 전체 등록 명함 수 -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500">전체 등록 명함</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#1E3A5F] mt-1" id="kpiTotal">0<span class="text-sm font-normal text-slate-400 ml-1">건</span></p>
-                </div>
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-100 text-[#1E3A5F] flex items-center justify-center text-lg sm:text-xl">
-                    <i class="fa-solid fa-address-book"></i>
-                </div>
-            </div>
-
-            <!-- KPI 2: 이번 달 신규 등록 -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500">이번 달 신규 등록</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1" id="kpiThisMonth">0<span class="text-sm font-normal text-slate-400 ml-1">건</span></p>
-                </div>
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg sm:text-xl">
-                    <i class="fa-solid fa-calendar-plus"></i>
-                </div>
-            </div>
-
-            <!-- KPI 3: 주요 협력사/거래처 수 -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500">등록 협력사·기관</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-[#1E3A5F] mt-1" id="kpiCompanies">0<span class="text-sm font-normal text-slate-400 ml-1">개사</span></p>
-                </div>
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg sm:text-xl">
-                    <i class="fa-solid fa-building"></i>
-                </div>
-            </div>
-
-            <!-- KPI 4: 즐겨찾기 수 -->
-            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm font-medium text-slate-500">중요 즐겨찾기</p>
-                    <p class="text-2xl sm:text-3xl font-extrabold text-orange-500 mt-1" id="kpiFavorites">0<span class="text-sm font-normal text-slate-400 ml-1">명</span></p>
-                </div>
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center text-lg sm:text-xl">
-                    <i class="fa-solid fa-star"></i>
-                </div>
-            </div>
-        </section>
-
-        <!-- 메인 2단 그리드: 좌측(AI 스캔/판독기) + 우측(명함관리록 대시보드) -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-
-            <!-- [좌측 패널] AI 명함 스캔 및 자동 판독기 (5 cols on XL) -->
-            <section class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 bg-[#1E3A5F] text-white flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <h2 class="font-bold text-base sm:text-lg">AI 명함 스캔 및 자동 판독기</h2>
-                    </div>
-                    <button type="button" onclick="runSampleScan()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white transition shadow-sm flex items-center gap-1.5 active:scale-95">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>샘플 명함으로 AI 판독 테스트</span>
-                    </button>
-                </div>
-
-                <div class="p-4 sm:p-5 space-y-5">
-                    <!-- 카메라 촬영 & 파일 업로드 버튼 그룹 -->
-                    <div class="grid grid-cols-2 gap-3">
-                        <!-- 모바일/태블릿 카메라 직접 연동 -->
-                        <label for="cameraInput" class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98] text-center">
-                            <i class="fa-solid fa-camera text-xl"></i>
-                            <span>카메라로 바로 촬영</span>
-                            <span class="text-[11px] font-normal text-blue-100">자동 해상도 최적화 지원</span>
-                            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFile(event)">
-                        </label>
-
-                        <!-- 일반 파일 선택 -->
-                        <label for="fileInput" class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm border border-slate-300 transition active:scale-[0.98] text-center">
-                            <i class="fa-solid fa-image text-xl text-slate-600"></i>
-                            <span>명함 이미지 업로드</span>
-                            <span class="text-[11px] font-normal text-slate-500">갤러리·스캔 파일 선택</span>
-                            <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleImageFile(event)">
-                        </label>
-                    </div>
-
-                    <!-- 드래그 앤 드롭 및 명함 미리보기 영역 -->
-                    <div id="dropZone"
-                         ondragover="handleDragOver(event)"
-                         ondragleave="handleDragLeave(event)"
-                         ondrop="handleDrop(event)"
-                         class="relative rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 min-h-[190px] flex flex-col items-center justify-center p-4 transition-all overflow-hidden">
-
-                        <!-- 초기 안내 플레이스홀더 -->
-                        <div id="previewPlaceholder" class="text-center space-y-2 py-4">
-                            <div class="w-12 h-12 rounded-full bg-slate-200/80 text-slate-500 mx-auto flex items-center justify-center text-xl">
-                                <i class="fa-solid fa-expand"></i>
-                            </div>
-                            <p class="text-sm font-semibold text-slate-700">명함 이미지를 여기에 끌어다 놓으세요</p>
-                            <p class="text-xs text-slate-400">고해상도 촬영 사진도 자동 압축 후 AI가 즉시 판독합니다</p>
-                        </div>
-
-                        <!-- 업로드된 명함 이미지 미리보기 -->
-                        <div id="previewContainer" class="hidden w-full flex flex-col items-center">
-                            <div class="relative w-full max-h-[230px] rounded-lg overflow-hidden border border-slate-200 bg-slate-900 flex items-center justify-center shadow-inner">
-                                <img id="cardPreviewImg" src="" alt="스캔된 명함 미리보기" class="max-h-[230px] w-auto object-contain">
-                                <!-- AI 스캔 오버레이 -->
-                                <div id="scanOverlay" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[1px] flex flex-col items-center justify-center text-white p-3 text-center">
-                                    <div class="scanning-bar"></div>
-                                    <div class="px-4 py-2 rounded-full bg-slate-900/90 border border-blue-400/50 flex items-center gap-2 shadow-lg">
-                                        <i class="fa-solid fa-circle-notch fa-spin text-blue-400"></i>
-                                        <span class="text-xs font-semibold tracking-wide" id="scanStatusText">AI 명함 필드 자동 판독 중...</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 압축 정보 및 판독 상태 배지 + 재판독/지우기 버튼 -->
-                            <div class="w-full mt-2.5 space-y-2">
-                                <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
-                                    <span id="compressionInfoBadge" class="text-[11px] font-medium text-slate-500"></span>
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" id="rescanBtn" onclick="rescanCurrentPhoto()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition active:scale-95">
-                                            <i class="fa-solid fa-rotate"></i>
-                                            <span>현재 사진 다시 판독</span>
-                                        </button>
-                                        <button type="button" onclick="clearScanner()" class="text-xs text-slate-500 hover:text-red-600 font-medium px-1.5 py-1">
-                                            <i class="fa-solid fa-trash-can mr-1"></i>지우기
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div id="ocrConfidenceBadge" class="w-full flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
-                                    <i class="fa-solid fa-check-circle"></i>
-                                    <span>판독 준비 완료</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- AI 판독 결과 검증 및 입력 폼 -->
-                    <form id="cardForm" onsubmit="saveBusinessCard(event)" class="space-y-3.5 pt-1 border-t border-slate-100">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                                <i class="fa-solid fa-pen-to-square text-blue-600"></i>
-                                <span>판독 결과 확인 및 정보 입력</span>
-                            </h3>
-                            <span class="text-[11px] text-slate-400">* 필수 입력 항목</span>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">성명 <span class="text-orange-500">*</span></label>
-                                <input type="text" id="fieldName" required placeholder="예: 김태호" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">직책 / 직급</label>
-                                <input type="text" id="fieldTitle" placeholder="예: 기술이사 / 공무팀장" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">회사명 / 기관명 <span class="text-orange-500">*</span></label>
-                                <input type="text" id="fieldCompany" required placeholder="예: (주)한빛기계설비" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">부서 / 팀</label>
-                                <input type="text" id="fieldDepartment" placeholder="예: 플랜트설비기술팀" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">휴대폰 번호 <span class="text-orange-500">*</span></label>
-                                <input type="tel" id="fieldMobile" required placeholder="예: 010-4821-9034" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">일반전화 / 팩스</label>
-                                <input type="tel" id="fieldPhone" placeholder="예: 02-548-7720" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">이메일</label>
-                                <input type="email" id="fieldEmail" placeholder="예: th.kim@hanbiteng.co.kr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">협력 분야 분류</label>
-                                <select id="fieldCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                                    <option value="설비/기계협력사">설비/기계협력사</option>
-                                    <option value="안전/EHS">안전/EHS</option>
-                                    <option value="관공서/협회">관공서/협회</option>
-                                    <option value="기타">기타</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">사업장 주소</label>
-                            <input type="text" id="fieldAddress" placeholder="예: 서울특별시 강남구 테헤란로 312, 8층" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">주요 사업분야 / 담당 설비 메모</label>
-                            <textarea id="fieldMemo" rows="2" placeholder="예: 공조기(AHU), 냉동기 유지보수 및 배관 긴급 대응 협력업체" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white resize-none"></textarea>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-1">
-                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                                <input type="checkbox" id="fieldFavorite" class="w-4 h-4 rounded text-orange-500 focus:ring-orange-500 border-slate-300">
-                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                            <i class="fa-solid fa-floppy-disk text-blue-300"></i>
-                            <span>명함관리록에 저장</span>
-                        </button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- [우측 패널] 명함관리록 데이터베이스 대시보드 (7 cols on XL) -->
-            <section class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col">
-                <!-- 대시보드 컨트롤 바 -->
-                <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base sm:text-lg font-bold text-[#1E3A5F]">명함관리록 데이터베이스</h2>
-                            <span id="filteredCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">0건</span>
-                            <!-- 샘플 데이터 일괄 삭제 버튼 (샘플 존재 시 활성화) -->
-                            <button type="button" id="bulkDeleteSamplesBtn" onclick="requestDeleteAllSamples()" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition active:scale-95">
-                                <i class="fa-solid fa-broom"></i>
-                                <span id="bulkDeleteSamplesLabel">샘플 데이터 일괄 삭제</span>
-                            </button>
-                        </div>
-
-                        <!-- 뷰 전환 토글 (카드 뷰 / 리스트 뷰) -->
-                        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                            <button type="button" id="btnCardView" onclick="setViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition">
-                                <i class="fa-solid fa-grip"></i>
-                                <span>카드 뷰</span>
-                            </button>
-                            <button type="button" id="btnListView" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition">
-                                <i class="fa-solid fa-list"></i>
-                                <span>리스트 뷰</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 실시간 통합 검색창 -->
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" id="searchInput" oninput="renderCards()" placeholder="성명, 회사명, 직책, 휴대폰 번호, 사업분야 메모 통합 검색..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
-                        <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
-                            <i class="fa-solid fa-circle-xmark"></i>
-                        </button>
-                    </div>
-
-                    <!-- 카테고리 필터 탭 & 즐겨찾기 필터 -->
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-1.5" id="categoryFilterGroup">
-                            <button type="button" onclick="setCategoryFilter('전체')" data-cat="전체" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">전체</button>
-                            <button type="button" onclick="setCategoryFilter('설비/기계협력사')" data-cat="설비/기계협력사" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">설비/기계협력사</button>
-                            <button type="button" onclick="setCategoryFilter('안전/EHS')" data-cat="안전/EHS" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">안전/EHS</button>
-                            <button type="button" onclick="setCategoryFilter('관공서/협회')" data-cat="관공서/협회" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">관공서/협회</button>
-                            <button type="button" onclick="setCategoryFilter('기타')" data-cat="기타" class="cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">기타</button>
-                        </div>
-
-                        <button type="button" id="favOnlyBtn" onclick="toggleFavoriteFilter()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-orange-50 hover:text-orange-600 transition flex items-center gap-1.5">
-                            <i class="fa-regular fa-star text-orange-400" id="favOnlyIcon"></i>
-                            <span>즐겨찾기만</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 명함 목록 출력 컨테이너 -->
-                <div id="cardsOutputContainer" class="p-4 sm:p-5 flex-1">
-                    <!-- 자바스크립트로 카드 뷰 또는 리스트 뷰 렌더링 -->
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <!-- 상세 보기 및 수정 모달 -->
-    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            <div class="px-5 py-4 bg-[#1E3A5F] text-white flex items-center justify-between sticky top-0 z-10">
-                <h3 class="font-bold text-base flex items-center gap-2">
-                    <i class="fa-solid fa-id-card text-blue-300"></i>
-                    <span>명함 상세 정보 및 수정</span>
-                </h3>
-                <button type="button" onclick="closeModal()" class="text-slate-300 hover:text-white p-1">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form id="editForm" onsubmit="updateBusinessCard(event)" class="p-5 space-y-4">
-                <input type="hidden" id="editId">
-
-                <!-- 등록된 명함 이미지가 있을 경우 표시 -->
-                <div id="editImageWrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex justify-center p-2">
-                    <img id="editCardImage" src="" alt="명함 원본 이미지" class="max-h-44 object-contain rounded-lg">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">성명 *</label>
-                        <input type="text" id="editName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">직책 / 직급</label>
-                        <input type="text" id="editTitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">회사명 / 기관명 *</label>
-                        <input type="text" id="editCompany" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">부서 / 팀</label>
-                        <input type="text" id="editDepartment" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">휴대폰 번호 *</label>
-                        <input type="tel" id="editMobile" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">일반전화 / 팩스</label>
-                        <input type="tel" id="editPhone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">이메일</label>
-                        <input type="email" id="editEmail" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">협력 분야 분류</label>
-                        <select id="editCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                            <option value="설비/기계협력사">설비/기계협력사</option>
-                            <option value="안전/EHS">안전/EHS</option>
-                            <option value="관공서/협회">관공서/협회</option>
-                            <option value="기타">기타</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">사업장 주소</label>
-                    <input type="text" id="editAddress" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">주요 사업분야 / 담당 설비 메모</label>
-                    <textarea id="editMemo" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span class="text-xs text-slate-400" id="editCreatedAt"></span>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
-                        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">변경사항 저장</button>
-                    </div>
-                </div>
-            </form>
-        </div>
+      <div class="header-actions">
+        <button type="button" id="toggleApiBtn" class="btn btn-key-unset" onclick="toggleApiDrawer()">🔑 API 키 설정 (미입력)</button>
+        <button type="button" class="btn" onclick="exportCSV()">📥 CSV 내보내기</button>
+        <button type="button" class="btn" onclick="restoreSamples()">↻ 샘플 복원</button>
+      </div>
     </div>
 
-    <!-- 삭제 확인 커스텀 모달 (alert/confirm 대체) -->
-    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <div>
-                <h4 class="text-base font-bold text-slate-900" id="deleteModalTitle">명함 정보를 삭제하시겠습니까?</h4>
-                <p class="text-xs text-slate-500 mt-1" id="deleteTargetName">선택한 명함이 관리록에서 영구 삭제됩니다.</p>
-            </div>
-            <div class="flex items-center justify-center gap-2 pt-2">
-                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
-                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700 transition">삭제하기</button>
-            </div>
+    <!-- API Key Drawer -->
+    <div id="apiDrawer" class="api-drawer">
+      <div class="api-drawer-inner">
+        <div class="api-help">
+          🛡️ 무료 Google Gemini API 키를 입력하면 현재 기기 브라우저에만 안전하게 저장됩니다.
         </div>
+        <div class="api-input-group">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력" autocomplete="off" />
+          <button type="button" class="btn btn-blue" onclick="saveApiKey()">키 저장</button>
+          <button type="button" class="btn" onclick="clearApiKey()">삭제</button>
+        </div>
+      </div>
     </div>
+  </header>
 
-    <!-- 토스트 알림 컨테이너 -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <main class="container">
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">전체 등록 명함</div>
+          <div class="kpi-value" id="kpiTotal">0<span>건</span></div>
+        </div>
+        <div class="kpi-icon" style="background:#EFF6FF; color:#1D4ED8;">📇</div>
+      </div>
 
-    <script>
-        // =========================================================================
-        // 1. 초기 상태 및 현실적인 한국어 샘플 명함 데이터 (isSample: true 태그 적용)
-        // =========================================================================
-        const STORAGE_KEY = 'ai_business_cards_db_v2';
-        const API_KEY_STORAGE_KEY = 'gemini_ocr_api_key_v1';
-        const CURRENT_MONTH_PREFIX = new Date().toISOString().slice(0, 7); // YYYY-MM
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">이번 달 신규 등록</div>
+          <div class="kpi-value" id="kpiMonth">0<span>건</span></div>
+        </div>
+        <div class="kpi-icon" style="background:#ECFDF5; color:#059669;">📅</div>
+      </div>
 
-        const INITIAL_SAMPLE_CARDS = [
-            {
-                id: 'card_101',
-                name: '박성훈',
-                title: '상무이사 / 공조냉동기계기술사',
-                company: '(주)대명기계설비엔지니어링',
-                department: '플랜트·공조기술사업부',
-                mobile: '010-8742-3190',
-                phone: '02-3452-8810',
-                email: 'sh.park@daemyungmep.co.kr',
-                address: '서울특별시 강남구 테헤란로 218, 11층',
-                category: '설비/기계협력사',
-                memo: '터보냉동기 오버홀, 흡수식 냉온수기 및 중앙공조기(AHU) 정밀점검 주력 협력사',
-                favorite: true,
-                isSample: true,
-                createdAt: `${CURRENT_MONTH_PREFIX}-03`,
-                cardImage: ''
-            },
-            {
-                id: 'card_102',
-                name: '최민정',
-                title: '책임연구원 / 산업안전지도사',
-                company: '한국산업안전보건기술원',
-                department: '중대재해예방컨설팅팀',
-                mobile: '010-5219-6408',
-                phone: '031-789-4120',
-                email: 'mj.choi@koshti.or.kr',
-                address: '경기도 성남시 분당구 판교역로 192번길 14',
-                category: '안전/EHS',
-                memo: '밀폐공간 작업 프로그램, 위험성평가 정기 컨설팅 및 법정 안전점검 자문',
-                favorite: true,
-                isSample: true,
-                createdAt: `${CURRENT_MONTH_PREFIX}-05`,
-                cardImage: ''
-            },
-            {
-                id: 'card_103',
-                name: '정재원',
-                title: '주무관',
-                company: '강남구청 건축안전센터',
-                department: '기계설비·에너지관리팀',
-                mobile: '010-3904-1182',
-                phone: '02-3423-6154',
-                email: 'jw.jung@gangnam.go.kr',
-                address: '서울특별시 강남구 학동로 426 (삼성동)',
-                category: '관공서/협회',
-                memo: '기계설비유지관리자 선임 신고, 성능점검 결과 보고서 제출 및 에너지절약계획서 담당',
-                favorite: false,
-                isSample: true,
-                createdAt: '2026-11-18',
-                cardImage: ''
-            },
-            {
-                id: 'card_104',
-                name: '이현우',
-                title: '차장',
-                company: '(주)세진펌프밸브',
-                department: '특수유체·소방펌프영업팀',
-                mobile: '010-6310-9547',
-                phone: '032-578-3300',
-                email: 'hw.lee@sejinpump.com',
-                address: '인천광역시 서구 가재울로 54번길 22',
-                category: '설비/기계협력사',
-                memo: '부스터펌프 인버터 제어반 교체, 소방 주펌프·충압펌프 및 차압유량조절밸브 납품',
-                favorite: false,
-                isSample: true,
-                createdAt: `${CURRENT_MONTH_PREFIX}-01`,
-                cardImage: ''
-            },
-            {
-                id: 'card_105',
-                name: '강수진',
-                title: '수석컨설턴트',
-                company: '세이프티원 환경안전(주)',
-                department: 'PSM·화학물질관리본부',
-                mobile: '010-9145-7723',
-                phone: '02-6951-2080',
-                email: 'sj.kang@safetyone.co.kr',
-                address: '서울특별시 금천구 가산디지털1로 168, 우림라이온스밸리 B동 904호',
-                category: '안전/EHS',
-                memo: '유해화학물질 취급시설 정기검사 대비, MSDS 최신화 및 국소배기장치 풍속 측정',
-                favorite: true,
-                isSample: true,
-                createdAt: '2026-10-24',
-                cardImage: ''
-            },
-            {
-                id: 'card_106',
-                name: '오동석',
-                title: '과장',
-                company: '대한기계설비건설협회',
-                department: '기술진흥·성능점검지원실',
-                mobile: '010-2480-5591',
-                phone: '02-6240-1114',
-                email: 'ds.oh@kmcca.or.kr',
-                address: '서울특별시 강남구 테헤란로 306, 카이트타워 7층',
-                category: '관공서/협회',
-                memo: '기계설비 유지관리 및 성능점검 교육 일정 안내 및 법정 보수교육 문의',
-                favorite: false,
-                isSample: true,
-                createdAt: '2026-09-12',
-                cardImage: ''
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">등록 협력사·기관</div>
+          <div class="kpi-value" id="kpiCompanies">0<span>개사</span></div>
+        </div>
+        <div class="kpi-icon" style="background:#F3E8FF; color:#7E22CE;">🏢</div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">중요 즐겨찾기</div>
+          <div class="kpi-value" id="kpiFav">0<span>명</span></div>
+        </div>
+        <div class="kpi-icon" style="background:#FFF7ED; color:#EA580C;">★</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <section class="workspace">
+      <!-- Left: Scanner & Form -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="dot"></span>AI 명함 스캔 및 자동 판독기</h2>
+          <button type="button" class="btn btn-coral" style="padding:6px 11px; font-size:12px;" onclick="runSampleSimulation()">⚡ 샘플 명함 판독 테스트</button>
+        </div>
+
+        <!-- Hidden File Inputs -->
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event)" />
+        <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+
+        <div class="capture-grid">
+          <div class="capture-btn capture-camera" onclick="document.getElementById('cameraInput').click()">
+            <div class="cap-icon">📷</div>
+            <div class="cap-main">카메라로 바로 촬영</div>
+            <div class="cap-sub">자동 해상도 최적화 지원</div>
+          </div>
+
+          <div class="capture-btn capture-upload" onclick="document.getElementById('galleryInput').click()">
+            <div class="cap-icon">🖼️</div>
+            <div class="cap-main">명함 이미지 업로드</div>
+            <div class="cap-sub">갤러리·스캔 파일 선택</div>
+          </div>
+        </div>
+
+        <!-- Preview & Status -->
+        <div id="previewBox" class="preview-box">
+          <div class="preview-img-wrap">
+            <img id="previewImg" src="" alt="명함 미리보기" />
+            <div id="scanOverlay" class="scan-overlay">
+              <div class="spinner"></div>
+              <div>AI가 명함 정보를 판독하고 있습니다...</div>
+            </div>
+          </div>
+
+          <div class="preview-meta">
+            <span id="imageMetaText">최적화 완료</span>
+            <div class="preview-actions">
+              <button type="button" class="btn btn-blue" style="padding:5px 10px; font-size:12px;" onclick="reanalyzeCurrentImage()">🔄 현재 사진 다시 판독</button>
+              <button type="button" class="btn" style="padding:5px 9px; font-size:12px;" onclick="clearPreview()">🗑️ 지우기</button>
+            </div>
+          </div>
+
+          <div id="statusBanner" class="status-banner"></div>
+        </div>
+
+        <!-- Extracted Form -->
+        <div class="form-section-head">
+          <h3 id="formModeTitle">📝 판독 결과 확인 및 정보 입력</h3>
+          <button type="button" class="clear-link" onclick="resetForm()">+ 접수 입력 초기화</button>
+        </div>
+
+        <form id="cardForm" onsubmit="saveCard(event)">
+          <input type="hidden" id="editId" value="" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>성명 <span class="req">*</span></label>
+              <input type="text" id="fName" placeholder="예: 김태호" required />
+            </div>
+
+            <div class="form-group">
+              <label>직책 / 직급</label>
+              <input type="text" id="fPosition" placeholder="예: 기술이사 / 공무팀장" />
+            </div>
+
+            <div class="form-group">
+              <label>회사명 / 기관명 <span class="req">*</span></label>
+              <input type="text" id="fCompany" placeholder="예: (주)한빛기계설비" required />
+            </div>
+
+            <div class="form-group">
+              <label>부서 / 팀</label>
+              <input type="text" id="fDepartment" placeholder="예: 플랜트설비기술팀" />
+            </div>
+
+            <div class="form-group">
+              <label>휴대폰 번호 <span class="req">*</span></label>
+              <input type="tel" id="fMobile" placeholder="예: 010-1234-5678" required />
+            </div>
+
+            <div class="form-group">
+              <label>유선전화 / 팩스</label>
+              <input type="tel" id="fPhone" placeholder="예: 02-1234-5678" />
+            </div>
+
+            <div class="form-group">
+              <label>이메일</label>
+              <input type="email" id="fEmail" placeholder="example@company.co.kr" />
+            </div>
+
+            <div class="form-group">
+              <label>분류 카테고리</label>
+              <select id="fCategory">
+                <option value="설비/기계협력사">설비/기계협력사</option>
+                <option value="안전/EHS">안전/EHS</option>
+                <option value="관공서/협회">관공서/협회</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label>사업장 주소</label>
+              <input type="text" id="fAddress" placeholder="예: 서울특별시 강남구 테헤란로 123" />
+            </div>
+
+            <div class="form-group full">
+              <label>주요 취급 품목 / 메모</label>
+              <textarea id="fMemo" placeholder="주요 납품 품목, 면허, 담당 업무 메모"></textarea>
+            </div>
+          </div>
+
+          <div class="form-submit-row">
+            <button type="submit" id="submitBtn" class="btn btn-navy">💾 명함관리록에 저장하기</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Business Card Database -->
+      <div class="panel">
+        <div class="panel-header">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 class="panel-title">명함관리록 데이터베이스 <span id="filteredCount" style="font-size:13px; color:var(--text-muted); font-weight:600;">0건</span></h2>
+            <button type="button" id="deleteSamplesBtn" class="btn btn-danger-soft" style="padding:5px 10px; font-size:12px; display:none;" onclick="deleteAllSamples()">🧹 샘플 데이터 일괄 삭제 (0)</button>
+          </div>
+
+          <div class="view-toggle">
+            <button type="button" id="btnCardView" class="active" onclick="setViewMode('card')">⊞ 카드 뷰</button>
+            <button type="button" id="btnListView" onclick="setViewMode('list')">☰ 리스트 뷰</button>
+          </div>
+        </div>
+
+        <div class="db-toolbar">
+          <div class="search-box">
+            <span class="s-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="성명, 회사명, 직책, 휴대폰 번호, 사업분야 메모 통합 검색..." oninput="renderCards()" />
+          </div>
+
+          <div class="filter-row">
+            <div class="chip-group" id="categoryChips">
+              <button type="button" class="chip active" data-cat="전체" onclick="setCategory('전체')">전체</button>
+              <button type="button" class="chip" data-cat="설비/기계협력사" onclick="setCategory('설비/기계협력사')">설비/기계협력사</button>
+              <button type="button" class="chip" data-cat="안전/EHS" onclick="setCategory('안전/EHS')">안전/EHS</button>
+              <button type="button" class="chip" data-cat="관공서/협회" onclick="setCategory('관공서/협회')">관공서/협회</button>
+              <button type="button" class="chip" data-cat="기타" onclick="setCategory('기타')">기타</button>
+            </div>
+
+            <button type="button" id="favFilterBtn" class="chip" onclick="toggleFavFilter()">☆ 즐겨찾기만</button>
+          </div>
+        </div>
+
+        <div id="cardsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ai_business_cards_v2';
+    const API_KEY_STORAGE = 'gemini_vision_api_key_v1';
+
+    let cards = [];
+    let currentCategory = '전체';
+    let onlyFavorites = false;
+    let viewMode = 'card';
+    let currentOptimizedBase64 = '';
+    let currentOptimizedMime = 'image/jpeg';
+
+    const SAMPLE_CARDS = [
+      {
+        id: 'sample_1',
+        name: '박성훈',
+        position: '상무이사 / 공조냉동기계기술사',
+        company: '(주)대명기계설비엔지니어링',
+        department: '플랜트·공조기술사업부',
+        mobile: '010-8742-3190',
+        phone: '02-3452-8810',
+        email: 'sh.park@daemyungmep.co.kr',
+        address: '서울특별시 강남구 테헤란로 218, 11층',
+        category: '설비/기계협력사',
+        memo: '터보냉동기 오버홀, 흡수식 냉온수기 및 중앙공조기(AHU) 정밀점검 주력 협력사',
+        favorite: true,
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_2',
+        name: '최민정',
+        position: '책임연구원 / 산업안전지도사',
+        company: '한국산업안전보건기술원',
+        department: '중대재해예방컨설팅팀',
+        mobile: '010-6219-6408',
+        phone: '031-789-4120',
+        email: 'mj.choi@koshti.or.kr',
+        address: '경기도 성남시 분당구 판교역로 192번길 14',
+        category: '안전/EHS',
+        memo: '밀폐공간 작업 프로그램, 위험성평가 정기 컨설팅 및 법정 안전점검 자문',
+        favorite: true,
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_3',
+        name: '정재원',
+        position: '주무관',
+        company: '강남구청 건축안전센터',
+        department: '기계설비·에너지관리팀',
+        mobile: '010-3904-1182',
+        phone: '02-3423-6154',
+        email: 'jw.jung@gangnam.go.kr',
+        address: '서울특별시 강남구 학동로 426 (삼성동)',
+        category: '관공서/협회',
+        memo: '기계설비유지관리자 선임 신고 및 성능점검 결과 보고서 접수 담당',
+        favorite: false,
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_4',
+        name: '이현우',
+        position: '차장',
+        company: '(주)세진펌프밸브',
+        department: '특수유체·소방펌프영업팀',
+        mobile: '010-8310-9547',
+        phone: '032-578-3300',
+        email: 'hw.lee@sejinpump.com',
+        address: '인천광역시 서구 가재울로 54번길 22',
+        category: '설비/기계협력사',
+        memo: '부스터펌프, 오배수 수중펌프 교체 및 비상발전기 연료탱크 밸브류 납품',
+        favorite: true,
+        isSample: true,
+        createdAt: '2026-09-15T09:00:00.000Z'
+      }
+    ];
+
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          cards = JSON.parse(saved);
+        } catch (e) {
+          cards = [...SAMPLE_CARDS];
+        }
+      } else {
+        cards = [...SAMPLE_CARDS];
+        saveToStorage();
+      }
+      updateApiKeyUI();
+      updateKPIs();
+      renderCards();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    /* API Key Management */
+    function toggleApiDrawer(forceOpen) {
+      const drawer = document.getElementById('apiDrawer');
+      if (typeof forceOpen === 'boolean') {
+        drawer.classList.toggle('open', forceOpen);
+      } else {
+        drawer.classList.toggle('open');
+      }
+      if (drawer.classList.contains('open')) {
+        const currentKey = localStorage.getItem(API_KEY_STORAGE) || '';
+        document.getElementById('apiKeyInput').value = currentKey;
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('API 키를 입력해 주세요.');
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, val);
+      updateApiKeyUI();
+      toggleApiDrawer(false);
+      showToast('Gemini API 키가 현재 브라우저에 저장되었습니다.');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyUI();
+      showToast('저장된 API 키가 삭제되었습니다.');
+    }
+
+    function updateApiKeyUI() {
+      const key = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      const btn = document.getElementById('toggleApiBtn');
+      if (key) {
+        btn.className = 'btn btn-key-set';
+        btn.textContent = '🔑 API 키 등록됨';
+      } else {
+        btn.className = 'btn btn-key-unset';
+        btn.textContent = '🔑 API 키 설정 (미입력)';
+      }
+    }
+
+    /* Image Compression & OCR */
+    function setStatusBanner(type, text) {
+      const banner = document.getElementById('statusBanner');
+      if (!text) {
+        banner.className = 'status-banner';
+        banner.textContent = '';
+        return;
+      }
+      banner.className = `status-banner show ${type}`;
+      banner.textContent = text;
+    }
+
+    function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
             }
-        ];
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
 
-        // 전역 상태 변수
-        let cards = [];
-        let currentCategory = '전체';
-        let onlyFavorites = false;
-        let viewMode = 'card'; // 'card' | 'list'
-        let currentScannedImageBase64 = '';
-        let deleteTargetId = null;
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
+            const originalKB = Math.round(file.size / 1024);
+            const compressedKB = Math.round((base64.length * 3) / 4 / 1024);
+            resolve({
+              dataUrl,
+              base64,
+              mimeType: 'image/jpeg',
+              metaText: `최적화 완료: ${width}×${height}px (${originalKB}KB → ${compressedKB}KB)`
+            });
+          };
+          img.onerror = () => reject(new Error('이미지 파일을 불러올 수 없습니다.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('파일 읽기에 실패했습니다.'));
+        reader.readAsDataURL(file);
+      });
+    }
 
-        // =========================================================================
-        // 2. 초기화, API 키 관리 및 데이터 영구 저장 (localStorage)
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            initApiKeyUI();
-            loadCardsFromStorage();
-            updateKPIs();
-            renderCards();
+    async function handleImageSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      event.target.value = '';
+
+      try {
+        const optimized = await compressImageFile(file, 1280, 0.8);
+        currentOptimizedBase64 = optimized.base64;
+        currentOptimizedMime = optimized.mimeType;
+
+        document.getElementById('previewImg').src = optimized.dataUrl;
+        document.getElementById('imageMetaText').textContent = optimized.metaText;
+        document.getElementById('previewBox').classList.add('active');
+
+        await analyzeCurrentImage();
+      } catch (err) {
+        setStatusBanner('error', `⚠️ ${err.message}`);
+      }
+    }
+
+    async function reanalyzeCurrentImage() {
+      if (!currentOptimizedBase64) {
+        showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
+        return;
+      }
+      await analyzeCurrentImage();
+    }
+
+    function clearPreview() {
+      currentOptimizedBase64 = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('previewBox').classList.remove('active');
+      setStatusBanner('', '');
+    }
+
+    async function analyzeCurrentImage() {
+      const overlay = document.getElementById('scanOverlay');
+      overlay.classList.add('active');
+      setStatusBanner('info', '⏳ Gemini Vision AI가 명함 텍스트를 분석 중입니다...');
+
+      try {
+        const extracted = await callGeminiVision(currentOptimizedBase64, currentOptimizedMime);
+        fillFormWithData(extracted);
+        setStatusBanner('success', '✅ AI 자동 판독 완료! 아래 입력된 내용을 확인 후 [명함관리록에 저장하기]를 눌러주세요.');
+        showToast('명함 정보가 자동으로 입력되었습니다.');
+      } catch (err) {
+        const rawMsg = err.message || '알 수 없는 오류가 발생했습니다.';
+        const parts = rawMsg.split('|');
+        const code = parts[0];
+        const detail = parts[1] || rawMsg;
+
+        if (code === 'NO_API_KEY') {
+          toggleApiDrawer(true);
+        }
+        setStatusBanner('error', `⛔ ${detail}`);
+      } finally {
+        overlay.classList.remove('active');
+      }
+    }
+
+    async function callGeminiVision(base64Data, mimeType) {
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      if (!apiKey) {
+        throw new Error('NO_API_KEY|API 키 미입력 — 상단 [API 키 설정]에 무료 Gemini API 키를 저장해 주세요');
+      }
+
+      const promptText = `첨부된 명함 이미지를 판독하여 반드시 아래 JSON 형식으로만 응답하세요. 마크다운 백틱이나 부가 설명은 절대 포함하지 마세요.
+{
+  "name": "성명",
+  "position": "직책 또는 직급",
+  "company": "회사명 또는 기관명",
+  "department": "부서 또는 팀명",
+  "mobile": "휴대폰 번호 (예: 010-0000-0000)",
+  "phone": "유선전화 또는 팩스 번호",
+  "email": "이메일 주소",
+  "address": "사업장 주소",
+  "category": "설비/기계협력사, 안전/EHS, 관공서/협회, 기타 중 가장 적절한 항목 1개",
+  "memo": "명함에 기재된 주요 취급 품목, 면허, 사업 분야 요약"
+}
+식별되지 않는 항목은 빈 문자열("")로 반환하세요.`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: mimeType || 'image/jpeg', data: base64Data } }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: 'application/json'
+            }
+          })
         });
 
-        function getSavedApiKey() {
-            try {
-                return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
-            } catch (e) {
-                return '';
-            }
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          let serverMsg = '';
+          try {
+            const errJson = await response.json();
+            serverMsg = errJson?.error?.message || '';
+          } catch (_) {}
+
+          if (response.status === 400 || response.status === 403) {
+            throw new Error(`AUTH_ERR|API 키·권한 오류 (${response.status}): ${serverMsg || '키 값을 확인하세요'}`);
+          }
+          if (response.status === 429) {
+            throw new Error(`RATE_LIMIT|할당량 초과 (429): ${serverMsg || '잠시 후 다시 판독을 눌러주세요'}`);
+          }
+          throw new Error(`HTTP_ERR|서버 응답 오류 (${response.status}): ${serverMsg || '잠시 후 재시도하세요'}`);
         }
 
-        function initApiKeyUI() {
-            const savedKey = getSavedApiKey();
-            const input = document.getElementById('geminiApiKeyInput');
-            const label = document.getElementById('apiKeyStatusBtnLabel');
-            const btn = document.getElementById('toggleApiKeyBarBtn');
-
-            if (savedKey) {
-                input.value = savedKey;
-                label.textContent = 'API 키 등록됨';
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition active:scale-95';
-            } else {
-                label.textContent = 'API 키 설정 (미입력)';
-                btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200 transition active:scale-95';
-            }
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText) {
+          throw new Error('EMPTY_RES|AI 응답이 비어 있습니다. 명함이 잘 보이도록 다시 촬영해 주세요.');
         }
 
-        function toggleApiKeyBar(forceOpen = null) {
-            const bar = document.getElementById('apiKeySettingsBar');
-            if (forceOpen === true) {
-                bar.classList.remove('hidden');
-            } else if (forceOpen === false) {
-                bar.classList.add('hidden');
-            } else {
-                bar.classList.toggle('hidden');
-            }
+        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        const jsonStr = (firstBrace !== -1 && lastBrace !== -1) ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+
+        return JSON.parse(jsonStr);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (err.name === 'AbortError') {
+          throw new Error('TIMEOUT|네트워크 응답 시간 초과 (20초) — [현재 사진 다시 판독]을 눌러주세요');
         }
+        throw err;
+      }
+    }
 
-        function toggleApiKeyVisibility() {
-            const input = document.getElementById('geminiApiKeyInput');
-            const icon = document.getElementById('apiKeyEyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.className = 'fa-regular fa-eye-slash text-xs';
-            } else {
-                input.type = 'password';
-                icon.className = 'fa-regular fa-eye text-xs';
-            }
+    function fillFormWithData(data) {
+      document.getElementById('fName').value = data.name || '';
+      document.getElementById('fPosition').value = data.position || '';
+      document.getElementById('fCompany').value = data.company || '';
+      document.getElementById('fDepartment').value = data.department || '';
+      document.getElementById('fMobile').value = data.mobile || '';
+      document.getElementById('fPhone').value = data.phone || '';
+      document.getElementById('fEmail').value = data.email || '';
+      document.getElementById('fAddress').value = data.address || '';
+      document.getElementById('fMemo').value = data.memo || '';
+
+      const validCats = ['설비/기계협력사', '안전/EHS', '관공서/협회', '기타'];
+      document.getElementById('fCategory').value = validCats.includes(data.category) ? data.category : '기타';
+    }
+
+    /* Sample Card Simulation */
+    function runSampleSimulation() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 500;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 900, 500);
+      ctx.fillStyle = '#0F2942';
+      ctx.fillRect(0, 0, 24, 500);
+
+      ctx.fillStyle = '#2563EB';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('(주)태성열교환기·보일러기술', 64, 90);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText('강동현', 64, 175);
+
+      ctx.fillStyle = '#4B5563';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('기술영업부 이사 / 에너지관리기사', 210, 175);
+
+      ctx.fillStyle = '#374151';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('M. 010-5412-9083   |   T. 02-6210-4400', 64, 260);
+      ctx.fillText('E. dh.kang@taesungboiler.co.kr', 64, 305);
+      ctx.fillText('서울특별시 영등포구 선유로 146, 504호', 64, 350);
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('판형열교환기 세관·가스켓 교체 및 스팀트랩·감압변 정비 전문', 64, 415);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      currentOptimizedBase64 = dataUrl.split(',')[1];
+      currentOptimizedMime = 'image/jpeg';
+
+      document.getElementById('previewImg').src = dataUrl;
+      document.getElementById('imageMetaText').textContent = '샘플 명함 이미지 생성됨 (900×500px)';
+      document.getElementById('previewBox').classList.add('active');
+
+      fillFormWithData({
+        name: '강동현',
+        position: '이사 / 에너지관리기사',
+        company: '(주)태성열교환기·보일러기술',
+        department: '기술영업부',
+        mobile: '010-5412-9083',
+        phone: '02-6210-4400',
+        email: 'dh.kang@taesungboiler.co.kr',
+        address: '서울특별시 영등포구 선유로 146, 504호',
+        category: '설비/기계협력사',
+        memo: '판형열교환기 세관·가스켓 교체 및 스팀트랩·감압변 정비 전문'
+      });
+
+      setStatusBanner('success', '⚡ 샘플 명함 판독 테스트 완료! 하단 저장 버튼을 누르면 명함관리록에 추가됩니다.');
+    }
+
+    /* CRUD Operations */
+    function saveCard(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editId').value;
+
+      const entry = {
+        id: editId || 'card_' + Date.now(),
+        name: document.getElementById('fName').value.trim(),
+        position: document.getElementById('fPosition').value.trim(),
+        company: document.getElementById('fCompany').value.trim(),
+        department: document.getElementById('fDepartment').value.trim(),
+        mobile: document.getElementById('fMobile').value.trim(),
+        phone: document.getElementById('fPhone').value.trim(),
+        email: document.getElementById('fEmail').value.trim(),
+        address: document.getElementById('fAddress').value.trim(),
+        category: document.getElementById('fCategory').value,
+        memo: document.getElementById('fMemo').value.trim(),
+        favorite: false,
+        isSample: false,
+        createdAt: new Date().toISOString()
+      };
+
+      if (editId) {
+        const idx = cards.findIndex(c => c.id === editId);
+        if (idx !== -1) {
+          entry.favorite = cards[idx].favorite;
+          entry.createdAt = cards[idx].createdAt;
+          cards[idx] = entry;
         }
+        showToast('명함 정보가 수정되었습니다.');
+      } else {
+        cards.unshift(entry);
+        showToast('새 명함이 명함관리록에 저장되었습니다.');
+      }
 
-        function saveApiKey() {
-            const val = document.getElementById('geminiApiKeyInput').value.trim();
-            if (!val) {
-                showToast('유효한 Gemini API 키를 입력해 주세요.', 'error');
-                return;
-            }
-            try {
-                localStorage.setItem(API_KEY_STORAGE_KEY, val);
-                initApiKeyUI();
-                toggleApiKeyBar(false);
-                showToast('Gemini API 키가 현재 브라우저에 저장되었습니다.', 'success');
+      saveToStorage();
+      resetForm();
+      clearPreview();
+      updateKPIs();
+      renderCards();
+    }
 
-                // 이미 촬영된 사진이 있다면 즉시 재판독 제안
-                if (currentScannedImageBase64) {
-                    rescanCurrentPhoto();
-                }
-            } catch (e) {
-                showToast('브라우저 저장소에 키를 저장하지 못했습니다.', 'error');
-            }
+    function resetForm() {
+      document.getElementById('cardForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formModeTitle').textContent = '📝 판독 결과 확인 및 정보 입력';
+      document.getElementById('submitBtn').textContent = '💾 명함관리록에 저장하기';
+    }
+
+    function editCard(id) {
+      const target = cards.find(c => c.id === id);
+      if (!target) return;
+
+      document.getElementById('editId').value = target.id;
+      fillFormWithData(target);
+      document.getElementById('formModeTitle').textContent = `✏️ 명함 정보 수정 (${target.name})`;
+      document.getElementById('submitBtn').textContent = '✅ 수정 내용 저장하기';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteCard(id) {
+      if (!confirm('이 명함을 삭제하시겠습니까?')) return;
+      cards = cards.filter(c => c.id !== id);
+      saveToStorage();
+      updateKPIs();
+      renderCards();
+      showToast('명함이 삭제되었습니다.');
+    }
+
+    function toggleFavorite(id) {
+      const target = cards.find(c => c.id === id);
+      if (!target) return;
+      target.favorite = !target.favorite;
+      saveToStorage();
+      updateKPIs();
+      renderCards();
+    }
+
+    function deleteAllSamples() {
+      const sampleCount = cards.filter(c => c.isSample).length;
+      if (sampleCount === 0) return;
+      if (!confirm(`기본 샘플 명함 ${sampleCount}건을 모두 삭제하시겠습니까?\n(직접 등록하신 명함은 유지됩니다.)`)) return;
+      cards = cards.filter(c => !c.isSample);
+      saveToStorage();
+      updateKPIs();
+      renderCards();
+      showToast(`샘플 명함 ${sampleCount}건이 삭제되었습니다.`);
+    }
+
+    function restoreSamples() {
+      const existingIds = new Set(cards.map(c => c.id));
+      let added = 0;
+      SAMPLE_CARDS.forEach(sample => {
+        if (!existingIds.has(sample.id)) {
+          cards.push({ ...sample });
+          added++;
         }
+      });
+      if (added === 0) {
+        showToast('이미 모든 샘플 명함이 등록되어 있습니다.');
+        return;
+      }
+      saveToStorage();
+      updateKPIs();
+      renderCards();
+      showToast(`샘플 명함 ${added}건이 복원되었습니다.`);
+    }
 
-        function clearApiKey() {
-            localStorage.removeItem(API_KEY_STORAGE_KEY);
-            document.getElementById('geminiApiKeyInput').value = '';
-            initApiKeyUI();
-            showToast('저장된 API 키가 삭제되었습니다.', 'info');
+    function copyText(text, label) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`${label} 복사되었습니다.`);
+      }).catch(() => {
+        showToast('복사에 실패했습니다.');
+      });
+    }
+
+    /* Filter, View & Render */
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('#categoryChips .chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderCards();
+    }
+
+    function toggleFavFilter() {
+      onlyFavorites = !onlyFavorites;
+      const btn = document.getElementById('favFilterBtn');
+      btn.classList.toggle('fav-active', onlyFavorites);
+      btn.textContent = onlyFavorites ? '★ 즐겨찾기만' : '☆ 즐겨찾기만';
+      renderCards();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('btnCardView').classList.toggle('active', mode === 'card');
+      document.getElementById('btnListView').classList.toggle('active', mode === 'list');
+      renderCards();
+    }
+
+    function getFilteredCards() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      return cards.filter(c => {
+        if (currentCategory !== '전체' && c.category !== currentCategory) return false;
+        if (onlyFavorites && !c.favorite) return false;
+        if (keyword) {
+          const hay = `${c.name} ${c.company} ${c.position} ${c.department} ${c.mobile} ${c.phone} ${c.email} ${c.address} ${c.memo}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
         }
-
-        function loadCardsFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw !== null) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        cards = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn('로컬 스토리지 로드 오류:', e);
-            }
-            cards = [...INITIAL_SAMPLE_CARDS];
-            saveCardsToStorage();
-        }
-
-        function saveCardsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-            } catch (e) {
-                // 이미지 용량이 큰 경우 이미지 제외 후 재저장 폴백
-                try {
-                    const stripped = cards.map(c => ({ ...c, cardImage: '' }));
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(stripped));
-                    showToast('저장 공간 절약을 위해 명함 텍스트 위주로 저장되었습니다.', 'info');
-                } catch (err) {
-                    showToast('브라우저 저장 공간이 부족합니다.', 'error');
-                }
-            }
-        }
-
-        function resetToSampleData() {
-            cards = [...INITIAL_SAMPLE_CARDS];
-            saveCardsToStorage();
-            updateKPIs();
-            renderCards();
-            showToast('초기 샘플 명함 6건이 복원되었습니다.', 'success');
-        }
-
-        // =========================================================================
-        // 3. 고해상도 이미지 자동 압축(1280px/JPEG 0.8) 및 Gemini Vision OCR 파이프라인
-        // =========================================================================
-        function handleDragOver(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            document.getElementById('dropZone').classList.add('border-blue-500', 'bg-blue-50/60');
-        }
-
-        function handleDragLeave(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            document.getElementById('dropZone').classList.remove('border-blue-500', 'bg-blue-50/60');
-        }
-
-        function handleDrop(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            document.getElementById('dropZone').classList.remove('border-blue-500', 'bg-blue-50/60');
-            const files = e.dataTransfer?.files;
-            if (files && files.length > 0 && files[0].type.startsWith('image/')) {
-                processCardImageFile(files[0]);
-            } else {
-                showToast('이미지 파일(JPG, PNG 등)만 업로드할 수 있습니다.', 'error');
-            }
-        }
-
-        function handleImageFile(e) {
-            const file = e.target.files?.[0];
-            if (file) {
-                processCardImageFile(file);
-            }
-            e.target.value = ''; // 동일 파일 재선택 허용
-        }
-
-        // 고해상도 카메라 촬영 사진을 캔버스에서 가로 최대 1280px, JPEG 품질 0.8로 자동 압축
-        function processCardImageFile(file) {
-            const originalSizeKB = Math.round(file.size / 1024);
-            const reader = new FileReader();
-
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = async function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 1280;
-                    let width = img.width;
-                    let height = img.height;
-
-                    // 비율 유지하며 가로 최대 1280px로 리사이징
-                    if (width > MAX_WIDTH) {
-                        height = Math.round((height * MAX_WIDTH) / width);
-                        width = MAX_WIDTH;
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    // JPEG 품질 0.8로 경량화
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                    const compressedSizeKB = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
-
-                    currentScannedImageBase64 = compressedDataUrl;
-                    showImagePreview(
-                        compressedDataUrl,
-                        `최적화 완료: ${width}×${height}px (${originalSizeKB}KB → ${compressedSizeKB}KB)`
-                    );
-
-                    // 압축된 이미지로 Gemini API 판독 실행
-                    await analyzeCardWithGemini(compressedDataUrl);
-                };
-                img.onerror = function() {
-                    showToast('이미지 파일을 읽는 중 오류가 발생했습니다.', 'error');
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function showImagePreview(dataUrl, compressionMetaText = '') {
-            document.getElementById('previewPlaceholder').classList.add('hidden');
-            document.getElementById('previewContainer').classList.remove('hidden');
-            document.getElementById('cardPreviewImg').src = dataUrl;
-            document.getElementById('compressionInfoBadge').textContent = compressionMetaText;
-        }
-
-        function clearScanner() {
-            currentScannedImageBase64 = '';
-            document.getElementById('cardPreviewImg').src = '';
-            document.getElementById('compressionInfoBadge').textContent = '';
-            document.getElementById('previewContainer').classList.add('hidden');
-            document.getElementById('previewPlaceholder').classList.remove('hidden');
-            document.getElementById('scanOverlay').classList.add('hidden');
-        }
-
-        async function rescanCurrentPhoto() {
-            if (!currentScannedImageBase64) {
-                showToast('다시 판독할 명함 사진이 없습니다.', 'error');
-                return;
-            }
-            await analyzeCardWithGemini(currentScannedImageBase64);
-        }
-
-        function setOcrDiagnosticBadge(type, message) {
-            const badge = document.getElementById('ocrConfidenceBadge');
-            if (type === 'success') {
-                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200';
-                badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i><span>${escapeHTML(message)}</span>`;
-            } else if (type === 'error') {
-                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-red-700 bg-red-50 px-3 py-2 rounded-xl border border-red-200';
-                badge.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${escapeHTML(message)}</span>`;
-            } else {
-                badge.className = 'w-full flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200';
-                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${escapeHTML(message)}</span>`;
-            }
-        }
-
-        // 마크다운 코드블록(```json) 등이 섞여 와도 안전하게 JSON 추출
-        function extractCleanJSON(rawText) {
-            let cleaned = String(rawText || '').trim();
-            const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-            if (fenceMatch && fenceMatch[1]) {
-                cleaned = fenceMatch[1].trim();
-            } else {
-                const firstBrace = cleaned.indexOf('{');
-                const lastBrace = cleaned.lastIndexOf('}');
-                if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-                    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
-                }
-            }
-            return JSON.parse(cleaned);
-        }
-
-        // 단일 모델 호출 헬퍼 (20초 AbortController 타임아웃 적용)
-        async function callGeminiVisionModel(modelName, apiKey, base64Data, prompt) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const payload = {
-                contents: [
-                    {
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            {
-                                inlineData: {
-                                    mimeType: "image/jpeg",
-                                    data: base64Data
-                                }
-                            }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            name: { type: "STRING", description: "성명" },
-                            title: { type: "STRING", description: "직책 또는 직급" },
-                            company: { type: "STRING", description: "회사명 또는 기관명" },
-                            department: { type: "STRING", description: "부서명 또는 팀명" },
-                            mobile: { type: "STRING", description: "휴대폰 번호 (예: 010-0000-0000)" },
-                            phone: { type: "STRING", description: "사무실 유선전화 또는 팩스 번호" },
-                            email: { type: "STRING", description: "이메일 주소" },
-                            address: { type: "STRING", description: "사업장 주소" },
-                            category: { type: "STRING", description: "설비/기계협력사, 안전/EHS, 관공서/협회, 기타 중 택1" },
-                            memo: { type: "STRING", description: "명함에 적힌 주요 사업분야, 취급 품목, 자격사항 요약" }
-                        },
-                        required: ["name", "company", "mobile", "category"]
-                    }
-                }
-            };
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 20000);
-
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                    signal: controller.signal
-                });
-
-                if (!response.ok) {
-                    const errBody = await response.text().catch(() => '');
-                    const err = new Error(`HTTP_${response.status}`);
-                    err.status = response.status;
-                    err.detail = errBody;
-                    throw err;
-                }
-
-                const result = await response.json();
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) {
-                    const parseErr = new Error('EMPTY_RESPONSE');
-                    parseErr.code = 'PARSE_ERROR';
-                    throw parseErr;
-                }
-
-                try {
-                    return extractCleanJSON(rawText);
-                } catch (e) {
-                    const parseErr = new Error('INVALID_JSON');
-                    parseErr.code = 'PARSE_ERROR';
-                    throw parseErr;
-                }
-            } finally {
-                clearTimeout(timeoutId);
-            }
-        }
-
-        // Gemini 3 Flash Preview 호출 + 실패 시 Gemini 2.5 Flash 자동 폴백 + 구체적 진단 배지
-        async function analyzeCardWithGemini(dataUrl) {
-            const apiKey = getSavedApiKey();
-
-            // 1. API 키 미입력 검사
-            if (!apiKey) {
-                toggleApiKeyBar(true);
-                const keyInput = document.getElementById('geminiApiKeyInput');
-                keyInput.focus();
-                setOcrDiagnosticBadge('error', 'API 키 미입력 — 상단 입력창에 무료 Gemini API 키를 입력해 주세요');
-                showToast('상단 API 키 설정창에 Gemini API 키를 먼저 입력해 주세요.', 'error');
-                return;
-            }
-
-            const overlay = document.getElementById('scanOverlay');
-            const statusText = document.getElementById('scanStatusText');
-            overlay.classList.remove('hidden');
-            statusText.textContent = 'AI가 명함의 텍스트와 직책·연락처를 판독 중입니다...';
-
-            const base64Data = dataUrl.split(',')[1];
-            const prompt = `당신은 최고 수준의 한국어 비즈니스 명함 판독(OCR) AI입니다.
-첨부된 명함 이미지에서 다음 정보를 정확히 추출해 JSON 형식으로만 반환하세요.
-명함에 없는 정보는 빈 문자열("")로 두고, category는 명함의 업종을 분석해 반드시 다음 4가지 중 하나로 분류하세요:
-"설비/기계협력사", "안전/EHS", "관공서/협회", "기타"`;
-
-            try {
-                let parsed = null;
-                let usedModel = 'gemini-3-flash-preview';
-
-                try {
-                    parsed = await callGeminiVisionModel('gemini-3-flash-preview', apiKey, base64Data, prompt);
-                } catch (primaryErr) {
-                    // API 키 자체 오류(400/403)가 아니라면 예비 모델(gemini-2.5-flash)로 1회 자동 재시도
-                    if (primaryErr.status === 400 || primaryErr.status === 403) {
-                        throw primaryErr;
-                    }
-                    statusText.textContent = '예비 AI 모델(gemini-2.5-flash)로 자동 재시도 중...';
-                    usedModel = 'gemini-2.5-flash';
-                    parsed = await callGeminiVisionModel('gemini-2.5-flash', apiKey, base64Data, prompt);
-                }
-
-                fillFormFields(parsed);
-                setOcrDiagnosticBadge('success', `AI 자동 판독 완료 (${usedModel}) — 아래 내용을 확인 후 저장하세요`);
-                showToast('명함 정보 자동 판독이 완료되었습니다!', 'success');
-
-            } catch (error) {
-                let diagMsg = '응답 파싱 오류 — [현재 사진 다시 판독]을 누르거나 수동 입력해 주세요';
-
-                if (error.name === 'AbortError') {
-                    diagMsg = '네트워크 시간 초과 (20초) — 통신 상태 확인 후 [현재 사진 다시 판독]을 눌러주세요';
-                } else if (error.status === 400 || error.status === 403) {
-                    diagMsg = `API 키 오류 (${error.status}) — 상단 API 키 설정에서 유효한 키인지 확인해 주세요`;
-                    toggleApiKeyBar(true);
-                } else if (error.status === 429) {
-                    diagMsg = '무료 호출 한도 초과 (429) — 약 30초 후 [현재 사진 다시 판독]을 눌러주세요';
-                } else if (error.code === 'PARSE_ERROR') {
-                    diagMsg = '응답 파싱 오류 — 명함이 흔들렸거나 텍스트가 흐립니다. 다시 촬영하거나 수동 입력하세요';
-                } else if (error.status) {
-                    diagMsg = `서버 응답 오류 (${error.status}) — 잠시 후 [현재 사진 다시 판독]을 시도해 주세요`;
-                } else {
-                    diagMsg = '네트워크 연결 오류 — 인터넷 연결을 확인한 뒤 [현재 사진 다시 판독]을 눌러주세요';
-                }
-
-                setOcrDiagnosticBadge('error', diagMsg);
-                showToast(diagMsg, 'error');
-            } finally {
-                overlay.classList.add('hidden');
-            }
-        }
-
-        // 샘플 명함 Canvas 생성 및 시뮬레이션 판독 (API 키 없이도 즉시 테스트 가능)
-        const SAMPLE_TEST_PROFILES = [
-            {
-                name: '윤태식',
-                title: '기술본부장 / 전무',
-                company: '(주)신성열교환기플랜트',
-                department: '열병합·보일러기술부',
-                mobile: '010-7412-8850',
-                phone: '031-492-6610',
-                email: 'ts.yoon@shinsungplant.co.kr',
-                address: '경기도 안산시 단원구 성곡로 142 (시화공단)',
-                category: '설비/기계협력사',
-                memo: '판형 열교환기 세관·가스켓 교체, 산업용 관류보일러 세관 및 연소기 튜닝 전문',
-                bgHex: '#1E3A5F',
-                accentHex: '#38BDF8'
-            },
-            {
-                name: '서지혜',
-                title: '수석안전엔지니어',
-                company: '대한방재안전컨설팅(주)',
-                department: '소방·위험물안전진단팀',
-                mobile: '010-3389-2019',
-                phone: '02-567-9904',
-                email: 'jh.seo@dhfiresafety.co.kr',
-                address: '서울특별시 서초구 강남대로 365, 대우도씨에빛 12층',
-                category: '안전/EHS',
-                memo: '소방시설 작동기능·종합정밀점검, 가스계 소화설비(IG-541/HFC-227ea) 정밀진단',
-                bgHex: '#0F172A',
-                accentHex: '#F97316'
-            }
-        ];
-        let sampleToggleIdx = 0;
-
-        function runSampleScan() {
-            const sample = SAMPLE_TEST_PROFILES[sampleToggleIdx % SAMPLE_TEST_PROFILES.length];
-            sampleToggleIdx++;
-
-            // 가상의 한국어 명함 이미지를 Canvas로 즉시 렌더링하여 미리보기에 표시
-            const canvas = document.createElement('canvas');
-            canvas.width = 900;
-            canvas.height = 500;
-            const ctx = canvas.getContext('2d');
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, 900, 500);
-
-            ctx.fillStyle = sample.bgHex;
-            ctx.fillRect(0, 0, 24, 500);
-            ctx.fillStyle = sample.accentHex;
-            ctx.fillRect(24, 0, 8, 500);
-
-            ctx.fillStyle = sample.bgHex;
-            ctx.font = 'bold 30px sans-serif';
-            ctx.fillText(sample.company, 75, 95);
-
-            ctx.fillStyle = '#64748B';
-            ctx.font = '600 20px sans-serif';
-            ctx.fillText(sample.department, 75, 132);
-
-            ctx.fillStyle = '#0F172A';
-            ctx.font = 'bold 46px sans-serif';
-            ctx.fillText(sample.name, 75, 225);
-
-            ctx.fillStyle = '#334155';
-            ctx.font = '600 24px sans-serif';
-            ctx.fillText(sample.title, 245, 223);
-
-            ctx.strokeStyle = '#E2E8F0';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(75, 260);
-            ctx.lineTo(825, 260);
-            ctx.stroke();
-
-            ctx.fillStyle = '#334155';
-            ctx.font = '500 21px sans-serif';
-            ctx.fillText(`M. ${sample.mobile}    |    T. ${sample.phone}`, 75, 315);
-            ctx.fillText(`E. ${sample.email}`, 75, 355);
-            ctx.fillStyle = '#64748B';
-            ctx.font = '400 19px sans-serif';
-            ctx.fillText(`A. ${sample.address}`, 75, 398);
-
-            ctx.fillStyle = '#F1F5F9';
-            ctx.fillRect(75, 425, 750, 40);
-            ctx.fillStyle = '#2563EB';
-            ctx.font = 'bold 17px sans-serif';
-            ctx.fillText(`분야: ${sample.memo}`, 90, 451);
-
-            const sampleDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            currentScannedImageBase64 = sampleDataUrl;
-            showImagePreview(sampleDataUrl, '샘플 명함 이미지 (900×500px)');
-
-            const overlay = document.getElementById('scanOverlay');
-            const statusText = document.getElementById('scanStatusText');
-            overlay.classList.remove('hidden');
-            statusText.textContent = '샘플 명함 이미지 영역 분석 및 텍스트 추출 중...';
-
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                fillFormFields(sample);
-                setOcrDiagnosticBadge('success', '샘플 명함 AI 판독 완료 (신뢰도 99.4%) — 저장 버튼을 누르면 실제 명함으로 등록됩니다');
-                showToast(`'${sample.name} (${sample.company})' 명함 판독이 완료되었습니다.`, 'success');
-            }, 900);
-        }
-
-        function fillFormFields(data) {
-            document.getElementById('fieldName').value = data.name || '';
-            document.getElementById('fieldTitle').value = data.title || '';
-            document.getElementById('fieldCompany').value = data.company || '';
-            document.getElementById('fieldDepartment').value = data.department || '';
-            document.getElementById('fieldMobile').value = data.mobile || '';
-            document.getElementById('fieldPhone').value = data.phone || '';
-            document.getElementById('fieldEmail').value = data.email || '';
-            document.getElementById('fieldAddress').value = data.address || '';
-            document.getElementById('fieldMemo').value = data.memo || '';
-
-            const validCategories = ['설비/기계협력사', '안전/EHS', '관공서/협회', '기타'];
-            if (validCategories.includes(data.category)) {
-                document.getElementById('fieldCategory').value = data.category;
-            } else {
-                document.getElementById('fieldCategory').value = '기타';
-            }
-        }
-
-        function resetForm() {
-            document.getElementById('cardForm').reset();
-            clearScanner();
-        }
-
-        // =========================================================================
-        // 4. 명함 저장, 수정, 개별 삭제, 샘플 일괄 삭제, 즐겨찾기 토글
-        // =========================================================================
-        function saveBusinessCard(e) {
-            e.preventDefault();
-
-            const newCard = {
-                id: 'card_' + Date.now(),
-                name: document.getElementById('fieldName').value.trim(),
-                title: document.getElementById('fieldTitle').value.trim(),
-                company: document.getElementById('fieldCompany').value.trim(),
-                department: document.getElementById('fieldDepartment').value.trim(),
-                mobile: document.getElementById('fieldMobile').value.trim(),
-                phone: document.getElementById('fieldPhone').value.trim(),
-                email: document.getElementById('fieldEmail').value.trim(),
-                category: document.getElementById('fieldCategory').value,
-                address: document.getElementById('fieldAddress').value.trim(),
-                memo: document.getElementById('fieldMemo').value.trim(),
-                favorite: document.getElementById('fieldFavorite').checked,
-                isSample: false, // 사용자가 직접 저장한 실제 명함
-                createdAt: new Date().toISOString().slice(0, 10),
-                cardImage: currentScannedImageBase64
-            };
-
-            cards.unshift(newCard);
-            saveCardsToStorage();
-            updateKPIs();
-            renderCards();
-            resetForm();
-            showToast(`'${newCard.name}'님의 명함이 관리록에 등록되었습니다.`, 'success');
-        }
-
-        function toggleFavorite(id) {
-            const target = cards.find(c => c.id === id);
-            if (!target) return;
-            target.favorite = !target.favorite;
-            saveCardsToStorage();
-            updateKPIs();
-            renderCards();
-            showToast(target.favorite ? '중요 연락처(즐겨찾기)에 추가되었습니다.' : '즐겨찾기에서 해제되었습니다.', 'info');
-        }
-
-        function openDetailModal(id) {
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-
-            document.getElementById('editId').value = card.id;
-            document.getElementById('editName').value = card.name;
-            document.getElementById('editTitle').value = card.title || '';
-            document.getElementById('editCompany').value = card.company;
-            document.getElementById('editDepartment').value = card.department || '';
-            document.getElementById('editMobile').value = card.mobile;
-            document.getElementById('editPhone').value = card.phone || '';
-            document.getElementById('editEmail').value = card.email || '';
-            document.getElementById('editCategory').value = card.category || '기타';
-            document.getElementById('editAddress').value = card.address || '';
-            document.getElementById('editMemo').value = card.memo || '';
-            document.getElementById('editCreatedAt').textContent = `최초 등록일: ${card.createdAt || '-'}${card.isSample ? ' (샘플 데이터)' : ''}`;
-
-            const imgWrapper = document.getElementById('editImageWrapper');
-            const imgEl = document.getElementById('editCardImage');
-            if (card.cardImage) {
-                imgEl.src = card.cardImage;
-                imgWrapper.classList.remove('hidden');
-            } else {
-                imgEl.src = '';
-                imgWrapper.classList.add('hidden');
-            }
-
-            document.getElementById('detailModal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('detailModal').classList.add('hidden');
-        }
-
-        function updateBusinessCard(e) {
-            e.preventDefault();
-            const id = document.getElementById('editId').value;
-            const idx = cards.findIndex(c => c.id === id);
-            if (idx === -1) return;
-
-            cards[idx] = {
-                ...cards[idx],
-                name: document.getElementById('editName').value.trim(),
-                title: document.getElementById('editTitle').value.trim(),
-                company: document.getElementById('editCompany').value.trim(),
-                department: document.getElementById('editDepartment').value.trim(),
-                mobile: document.getElementById('editMobile').value.trim(),
-                phone: document.getElementById('editPhone').value.trim(),
-                email: document.getElementById('editEmail').value.trim(),
-                category: document.getElementById('editCategory').value,
-                address: document.getElementById('editAddress').value.trim(),
-                memo: document.getElementById('editMemo').value.trim(),
-            };
-
-            saveCardsToStorage();
-            updateKPIs();
-            renderCards();
-            closeModal();
-            showToast('명함 정보가 수정되었습니다.', 'success');
-        }
-
-        // 개별 명함 삭제 확인 모달
-        function requestDeleteCard(id) {
-            const card = cards.find(c => c.id === id);
-            if (!card) return;
-            deleteTargetId = id;
-            document.getElementById('deleteModalTitle').textContent = '명함 정보를 삭제하시겠습니까?';
-            document.getElementById('deleteTargetName').textContent = `[${card.company}] ${card.name} ${card.title || ''} 명함을 영구 삭제합니다.`;
-            document.getElementById('deleteConfirmModal').classList.remove('hidden');
-
-            document.getElementById('confirmDeleteBtn').onclick = () => {
-                cards = cards.filter(c => c.id !== deleteTargetId);
-                saveCardsToStorage();
-                updateKPIs();
-                renderCards();
-                closeDeleteModal();
-                showToast('명함이 삭제되었습니다.', 'info');
-            };
-        }
-
-        // 샘플 데이터 일괄 삭제 확인 모달
-        function requestDeleteAllSamples() {
-            const sampleCount = cards.filter(c => c.isSample).length;
-            if (sampleCount === 0) return;
-
-            document.getElementById('deleteModalTitle').textContent = `샘플 데이터 ${sampleCount}건을 일괄 삭제할까요?`;
-            document.getElementById('deleteTargetName').textContent = '직접 등록하신 실제 명함은 유지되며, 초기 샘플 데이터만 모두 삭제됩니다.';
-            document.getElementById('deleteConfirmModal').classList.remove('hidden');
-
-            document.getElementById('confirmDeleteBtn').onclick = () => {
-                cards = cards.filter(c => !c.isSample);
-                saveCardsToStorage();
-                updateKPIs();
-                renderCards();
-                closeDeleteModal();
-                showToast(`샘플 데이터 ${sampleCount}건이 일괄 삭제되었습니다.`, 'success');
-            };
-        }
-
-        function closeDeleteModal() {
-            deleteTargetId = null;
-            document.getElementById('deleteConfirmModal').classList.add('hidden');
-        }
-
-        // =========================================================================
-        // 5. 대시보드 KPI 계산, 필터링, 검색, 뷰 모드 전환 및 렌더링
-        // =========================================================================
-        function updateKPIs() {
-            document.getElementById('kpiTotal').innerHTML = `${cards.length}<span class="text-sm font-normal text-slate-400 ml-1">건</span>`;
-
-            const thisMonthCount = cards.filter(c => (c.createdAt || '').startsWith(CURRENT_MONTH_PREFIX)).length;
-            document.getElementById('kpiThisMonth').innerHTML = `${thisMonthCount}<span class="text-sm font-normal text-slate-400 ml-1">건</span>`;
-
-            const uniqueCompanies = new Set(cards.map(c => c.company.trim()).filter(Boolean)).size;
-            document.getElementById('kpiCompanies').innerHTML = `${uniqueCompanies}<span class="text-sm font-normal text-slate-400 ml-1">개사</span>`;
-
-            const favCount = cards.filter(c => c.favorite).length;
-            document.getElementById('kpiFavorites').innerHTML = `${favCount}<span class="text-sm font-normal text-slate-400 ml-1">명</span>`;
-
-            // 샘플 일괄 삭제 버튼 표시 여부 및 개수 갱신
-            const sampleCount = cards.filter(c => c.isSample).length;
-            const bulkBtn = document.getElementById('bulkDeleteSamplesBtn');
-            const bulkLabel = document.getElementById('bulkDeleteSamplesLabel');
-            if (sampleCount > 0) {
-                bulkBtn.classList.remove('hidden');
-                bulkLabel.textContent = `샘플 데이터 일괄 삭제 (${sampleCount})`;
-            } else {
-                bulkBtn.classList.add('hidden');
-            }
-        }
-
-        function setCategoryFilter(cat) {
-            currentCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#1E3A5F] text-white transition';
-                } else {
-                    btn.className = 'cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-                }
-            });
-            renderCards();
-        }
-
-        function toggleFavoriteFilter() {
-            onlyFavorites = !onlyFavorites;
-            const btn = document.getElementById('favOnlyBtn');
-            const icon = document.getElementById('favOnlyIcon');
-            if (onlyFavorites) {
-                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-orange-300 bg-orange-50 text-orange-700 transition flex items-center gap-1.5';
-                icon.className = 'fa-solid fa-star text-orange-500';
-            } else {
-                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-orange-50 hover:text-orange-600 transition flex items-center gap-1.5';
-                icon.className = 'fa-regular fa-star text-orange-400';
-            }
-            renderCards();
-        }
-
-        function setViewMode(mode) {
-            viewMode = mode;
-            const btnCard = document.getElementById('btnCardView');
-            const btnList = document.getElementById('btnListView');
-
-            if (mode === 'card') {
-                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition';
-                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition';
-            } else {
-                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-white text-[#1E3A5F] shadow-sm transition';
-                btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition';
-            }
-            renderCards();
-        }
-
-        function clearSearch() {
-            document.getElementById('searchInput').value = '';
-            renderCards();
-        }
-
-        function getCategoryBadgeStyle(category) {
-            switch (category) {
-                case '설비/기계협력사':
-                    return 'bg-blue-50 text-blue-700 border-blue-200';
-                case '안전/EHS':
-                    return 'bg-orange-50 text-orange-700 border-orange-200';
-                case '관공서/협회':
-                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                default:
-                    return 'bg-slate-100 text-slate-700 border-slate-200';
-            }
-        }
-
-        function renderCards() {
-            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-            const clearBtn = document.getElementById('clearSearchBtn');
-            if (keyword) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-
-            const filtered = cards.filter(c => {
-                if (currentCategory !== '전체' && c.category !== currentCategory) return false;
-                if (onlyFavorites && !c.favorite) return false;
-                if (keyword) {
-                    const haystack = [c.name, c.title, c.company, c.department, c.mobile, c.phone, c.email, c.address, c.memo]
-                        .join(' ')
-                        .toLowerCase();
-                    return haystack.includes(keyword);
-                }
-                return true;
-            });
-
-            document.getElementById('filteredCountBadge').textContent = `${filtered.length}건`;
-            const container = document.getElementById('cardsOutputContainer');
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="py-16 text-center space-y-3">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl">
-                            <i class="fa-regular fa-folder-open"></i>
-                        </div>
-                        <p class="text-sm font-bold text-slate-700">등록된 명함이 없거나 검색 결과가 없습니다</p>
-                        <p class="text-xs text-slate-400">좌측 AI 스캐너에서 명함을 촬영하거나 업로드해 첫 명함을 등록해 보세요.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            if (viewMode === 'card') {
-                container.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        ${filtered.map(card => `
-                            <article class="group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all p-4 flex flex-col justify-between space-y-3.5 relative">
-                                <!-- 상단: 카테고리 배지 + 샘플 배지 + 즐겨찾기/상세/삭제 -->
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="flex flex-wrap items-center gap-1.5">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${getCategoryBadgeStyle(card.category)}">
-                                            ${escapeHTML(card.category)}
-                                        </span>
-                                        ${card.isSample ? `
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
-                                            샘플
-                                        </span>` : ''}
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" onclick="toggleFavorite('${card.id}')" title="즐겨찾기" class="p-1.5 rounded-lg hover:bg-slate-100 transition">
-                                            <i class="${card.favorite ? 'fa-solid fa-star text-orange-400' : 'fa-regular fa-star text-slate-400'}"></i>
-                                        </button>
-                                        <button type="button" onclick="openDetailModal('${card.id}')" title="상세보기 및 수정" class="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" onclick="requestDeleteCard('${card.id}')" title="삭제" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- 중단: 회사명, 부서, 성명, 직책 -->
-                                <div onclick="openDetailModal('${card.id}')" class="cursor-pointer space-y-1">
-                                    <p class="text-xs font-bold text-blue-600 truncate">${escapeHTML(card.company)} ${card.department ? `<span class="text-slate-400 font-medium">· ${escapeHTML(card.department)}</span>` : ''}</p>
-                                    <div class="flex items-baseline gap-2">
-                                        <h3 class="text-lg font-extrabold text-[#1E3A5F]">${escapeHTML(card.name)}</h3>
-                                        <span class="text-xs font-semibold text-slate-500 truncate">${escapeHTML(card.title)}</span>
-                                    </div>
-                                </div>
-
-                                <!-- 연락처 및 주소 정보 -->
-                                <div class="space-y-1.5 text-xs text-slate-600 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="flex items-center gap-2 font-semibold text-slate-800">
-                                            <i class="fa-solid fa-mobile-screen-button text-slate-400 w-3.5 text-center"></i>
-                                            ${escapeHTML(card.mobile)}
-                                        </span>
-                                        ${card.phone ? `<span class="text-slate-400 text-[11px]">유선: ${escapeHTML(card.phone)}</span>` : ''}
-                                    </div>
-                                    ${card.email ? `
-                                    <div class="flex items-center gap-2 truncate">
-                                        <i class="fa-regular fa-envelope text-slate-400 w-3.5 text-center"></i>
-                                        <span class="truncate">${escapeHTML(card.email)}</span>
-                                    </div>` : ''}
-                                    ${card.address ? `
-                                    <div class="flex items-start gap-2">
-                                        <i class="fa-solid fa-location-dot text-slate-400 w-3.5 text-center mt-0.5"></i>
-                                        <span class="line-clamp-1 text-slate-500">${escapeHTML(card.address)}</span>
-                                    </div>` : ''}
-                                </div>
-
-                                <!-- 사업분야 / 담당 설비 메모 -->
-                                ${card.memo ? `
-                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed px-0.5">
-                                    <i class="fa-solid fa-wrench text-slate-400 mr-1 text-[11px]"></i>${escapeHTML(card.memo)}
-                                </p>` : ''}
-
-                                <!-- 하단 원클릭 액션 버튼 바 -->
-                                <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-100">
-                                    <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" class="py-2 px-2 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                                        <i class="fa-solid fa-phone text-emerald-400 text-[11px]"></i>
-                                        <span>전화걸기</span>
-                                    </a>
-                                    ${card.email ? `
-                                    <a href="mailto:${encodeURIComponent(card.email)}" class="py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                                        <i class="fa-solid fa-paper-plane text-[11px]"></i>
-                                        <span>이메일</span>
-                                    </a>` : `
-                                    <button type="button" disabled class="py-2 px-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-medium flex items-center justify-center gap-1.5 cursor-not-allowed">
-                                        <i class="fa-solid fa-paper-plane text-[11px]"></i>
-                                        <span>이메일 없음</span>
-                                    </button>`}
-                                    <button type="button" onclick="copyTextToClipboard('${escapeAttr(card.address || card.mobile)}', '${card.address ? '주소가' : '연락처가'}')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                                        <i class="fa-regular fa-copy text-[11px]"></i>
-                                        <span>${card.address ? '주소복사' : '번호복사'}</span>
-                                    </button>
-                                </div>
-                            </article>
-                        `).join('')}
-                    </div>
-                `;
-            } else {
-                // 리스트 뷰 (테이블 형태, 모바일 가로 스크롤 대응)
-                container.innerHTML = `
-                    <div class="overflow-x-auto rounded-xl border border-slate-200">
-                        <table class="w-full text-left border-collapse min-w-[720px]">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                    <th class="py-3 px-3 w-10 text-center">중요</th>
-                                    <th class="py-3 px-3">성명 / 직책</th>
-                                    <th class="py-3 px-3">회사명 / 부서</th>
-                                    <th class="py-3 px-3">분류</th>
-                                    <th class="py-3 px-3">연락처 / 이메일</th>
-                                    <th class="py-3 px-3 text-right">빠른 실행</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-xs">
-                                ${filtered.map(card => `
-                                    <tr class="hover:bg-blue-50/40 transition">
-                                        <td class="py-3 px-3 text-center">
-                                            <button type="button" onclick="toggleFavorite('${card.id}')" class="p-1">
-                                                <i class="${card.favorite ? 'fa-solid fa-star text-orange-400' : 'fa-regular fa-star text-slate-300 hover:text-orange-400'}"></i>
-                                            </button>
-                                        </td>
-                                        <td class="py-3 px-3 cursor-pointer" onclick="openDetailModal('${card.id}')">
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="font-bold text-[#1E3A5F] text-sm">${escapeHTML(card.name)}</span>
-                                                ${card.isSample ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">샘플</span>` : ''}
-                                            </div>
-                                            <div class="text-slate-500">${escapeHTML(card.title)}</div>
-                                        </td>
-                                        <td class="py-3 px-3 cursor-pointer" onclick="openDetailModal('${card.id}')">
-                                            <div class="font-semibold text-blue-700">${escapeHTML(card.company)}</div>
-                                            <div class="text-slate-400">${escapeHTML(card.department)}</div>
-                                        </td>
-                                        <td class="py-3 px-3">
-                                            <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getCategoryBadgeStyle(card.category)}">
-                                                ${escapeHTML(card.category)}
-                                            </span>
-                                        </td>
-                                        <td class="py-3 px-3">
-                                            <div class="font-semibold text-slate-800">${escapeHTML(card.mobile)}</div>
-                                            <div class="text-slate-400 truncate max-w-[180px]">${escapeHTML(card.email)}</div>
-                                        </td>
-                                        <td class="py-3 px-3 text-right">
-                                            <div class="inline-flex items-center gap-1">
-                                                <a href="tel:${card.mobile.replace(/[^0-9+]/g, '')}" title="전화걸기" class="p-2 rounded-lg bg-[#1E3A5F] text-white hover:bg-slate-700 transition">
-                                                    <i class="fa-solid fa-phone text-[11px]"></i>
-                                                </a>
-                                                ${card.email ? `
-                                                <a href="mailto:${encodeURIComponent(card.email)}" title="이메일 보내기" class="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition">
-                                                    <i class="fa-solid fa-envelope text-[11px]"></i>
-                                                </a>` : ''}
-                                                <button type="button" onclick="openDetailModal('${card.id}')" title="상세/수정" class="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                                                    <i class="fa-solid fa-pen text-[11px]"></i>
-                                                </button>
-                                                <button type="button" onclick="requestDeleteCard('${card.id}')" title="삭제" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition">
-                                                    <i class="fa-solid fa-trash text-[11px]"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                `;
-            }
-        }
-
-        // =========================================================================
-        // 6. CSV 내보내기 (엑셀 한글 깨짐 방지 UTF-8 BOM 포함) & 유틸리티
-        // =========================================================================
-        function exportToCSV() {
-            if (cards.length === 0) {
-                showToast('내보낼 명함 데이터가 없습니다.', 'error');
-                return;
-            }
-
-            const headers = ['성명', '직책', '회사명', '부서', '분류', '휴대폰', '일반전화', '이메일', '주소', '사업분야_메모', '즐겨찾기', '등록일'];
-            const rows = cards.map(c => [
-                c.name,
-                c.title,
-                c.company,
-                c.department,
-                c.category,
-                c.mobile,
-                c.phone,
-                c.email,
-                c.address,
-                c.memo,
-                c.favorite ? 'Y' : 'N',
-                c.createdAt
-            ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
-
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
-            link.href = url;
-            link.setAttribute('download', `AI_명함관리록_${today}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast(`총 ${cards.length}건의 명함관리록을 CSV(엑셀) 파일로 내보냈습니다.`, 'success');
-        }
-
-        // 클립보드 복사 (iFrame 환경 호환 execCommand 방식 적용)
-        function copyTextToClipboard(text, label = '내용이') {
-            if (!text) return;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(`${label} 클립보드에 복사되었습니다: ${text}`, 'success');
-            } catch (err) {
-                showToast('복사에 실패했습니다.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-
-            const styles = {
-                success: 'bg-slate-900 text-white border-emerald-500/50',
-                error: 'bg-red-600 text-white border-red-400',
-                info: 'bg-slate-800 text-white border-blue-400/50'
-            };
-            const icons = {
-                success: '<i class="fa-solid fa-circle-check text-emerald-400"></i>',
-                error: '<i class="fa-solid fa-circle-exclamation text-white"></i>',
-                info: '<i class="fa-solid fa-circle-info text-blue-400"></i>'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-            toast.innerHTML = `${icons[type] || icons.info}<span>${escapeHTML(message)}</span>`;
-
-            container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        function escapeHTML(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function escapeAttr(str) {
-            return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-        }
-    </script>
+        return true;
+      });
+    }
+
+    function updateKPIs() {
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const monthCount = cards.filter(c => (c.createdAt || '').startsWith(ym)).length;
+      const uniqueCompanies = new Set(cards.map(c => c.company.trim()).filter(Boolean)).size;
+      const favCount = cards.filter(c => c.favorite).length;
+      const sampleCount = cards.filter(c => c.isSample).length;
+
+      document.getElementById('kpiTotal').innerHTML = `${cards.length}<span>건</span>`;
+      document.getElementById('kpiMonth').innerHTML = `${monthCount}<span>건</span>`;
+      document.getElementById('kpiCompanies').innerHTML = `${uniqueCompanies}<span>개사</span>`;
+      document.getElementById('kpiFav').innerHTML = `${favCount}<span>명</span>`;
+
+      const delSampleBtn = document.getElementById('deleteSamplesBtn');
+      if (sampleCount > 0) {
+        delSampleBtn.style.display = 'inline-flex';
+        delSampleBtn.textContent = `🧹 샘플 데이터 일괄 삭제 (${sampleCount})`;
+      } else {
+        delSampleBtn.style.display = 'none';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCards() {
+      const list = getFilteredCards();
+      document.getElementById('filteredCount').textContent = `${list.length}건`;
+      const container = document.getElementById('cardsContainer');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">조건에 일치하는 명함이 없습니다.<br/>좌측에서 명함을 촬영하거나 검색 필터를 해제해 보세요.</div>`;
+        return;
+      }
+
+      if (viewMode === 'card') {
+        container.innerHTML = `<div class="cards-grid">${list.map(c => `
+          <article class="biz-card">
+            <div>
+              <div class="card-top">
+                <div class="tag-row">
+                  <span class="cat-badge">${escapeHtml(c.category)}</span>
+                  ${c.isSample ? '<span class="sample-badge">샘플</span>' : ''}
+                </div>
+                <div class="card-icons">
+                  <button type="button" class="icon-btn ${c.favorite ? 'starred' : ''}" title="즐겨찾기" onclick="toggleFavorite('${c.id}')">${c.favorite ? '★' : '☆'}</button>
+                  <button type="button" class="icon-btn" title="수정" onclick="editCard('${c.id}')">✏️</button>
+                  <button type="button" class="icon-btn" title="삭제" onclick="deleteCard('${c.id}')">🗑️</button>
+                </div>
+              </div>
+
+              <div class="company-line">${escapeHtml(c.company)}${c.department ? ' · ' + escapeHtml(c.department) : ''}</div>
+              <div class="person-line">${escapeHtml(c.name)}<span>${escapeHtml(c.position)}</span></div>
+
+              <div class="info-list">
+                <div class="info-row">📱 <strong>${escapeHtml(c.mobile)}</strong>${c.phone ? ` &nbsp;|&nbsp; ☎️ ${escapeHtml(c.phone)}` : ''}</div>
+                ${c.email ? `<div class="info-row">✉️ ${escapeHtml(c.email)}</div>` : ''}
+                ${c.address ? `<div class="info-row">📍 ${escapeHtml(c.address)}</div>` : ''}
+              </div>
+
+              ${c.memo ? `<div class="memo-box">📌 ${escapeHtml(c.memo)}</div>` : ''}
+            </div>
+
+            <div class="card-actions">
+              <a class="call-btn" href="tel:${escapeHtml(c.mobile)}">📞 전화걸기</a>
+              ${c.email ? `<a href="mailto:${escapeHtml(c.email)}">✉️ 이메일</a>` : `<button type="button" onclick="copyText('${escapeHtml(c.mobile)}', '휴대폰 번호가')">📋 번호복사</button>`}
+              <button type="button" onclick="copyText('${escapeHtml(c.address || c.company)}', '주소가')">📍 주소복사</button>
+            </div>
+          </article>
+        `).join('')}</div>`;
+      } else {
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>성명 / 직책</th>
+                  <th>회사 / 부서</th>
+                  <th>휴대폰</th>
+                  <th>이메일</th>
+                  <th>관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(c => `
+                  <tr>
+                    <td>
+                      <span class="cat-badge">${escapeHtml(c.category)}</span>
+                      ${c.isSample ? '<span class="sample-badge">샘플</span>' : ''}
+                    </td>
+                    <td><strong>${escapeHtml(c.name)}</strong><br/><span style="font-size:12px; color:#6B7280;">${escapeHtml(c.position)}</span></td>
+                    <td>${escapeHtml(c.company)}<br/><span style="font-size:12px; color:#6B7280;">${escapeHtml(c.department)}</span></td>
+                    <td><a href="tel:${escapeHtml(c.mobile)}" style="color:#1D4ED8; font-weight:600; text-decoration:none;">${escapeHtml(c.mobile)}</a></td>
+                    <td>${escapeHtml(c.email)}</td>
+                    <td style="white-space:nowrap;">
+                      <button type="button" class="icon-btn ${c.favorite ? 'starred' : ''}" onclick="toggleFavorite('${c.id}')">${c.favorite ? '★' : '☆'}</button>
+                      <button type="button" class="icon-btn" onclick="editCard('${c.id}')">✏️</button>
+                      <button type="button" class="icon-btn" onclick="deleteCard('${c.id}')">🗑️</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function exportCSV() {
+      if (cards.length === 0) {
+        showToast('내보낼 명함 데이터가 없습니다.');
+        return;
+      }
+      const headers = ['분류', '회사명', '부서', '성명', '직책', '휴대폰', '유선전화', '이메일', '주소', '메모'];
+      const rows = cards.map(c => [
+        c.category, c.company, c.department, c.name, c.position,
+        c.mobile, c.phone, c.email, c.address, c.memo
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `명함관리록_${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('엑셀(CSV) 파일이 다운로드되었습니다.');
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
