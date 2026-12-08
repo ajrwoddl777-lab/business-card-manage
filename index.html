@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI 명함 자동 판독 및 명함관리록 대시보드</title>
+  <title>AI 다중 명함 일괄 판독 및 지능형 명함관리록 대시보드</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- API 키 없이 브라우저에서 무제한 무료 작동하는 내장 OCR 엔진 (Tesseract.js v5) -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg-main: #F4F6F9;
@@ -24,6 +22,8 @@
       --coral-soft: #FFF7ED;
       --green: #059669;
       --green-soft: #ECFDF5;
+      --purple: #7C3AED;
+      --purple-soft: #F5F3FF;
       --red: #DC2626;
       --red-soft: #FEF2F2;
       --border: #E5E7EB;
@@ -59,7 +59,7 @@
     }
 
     .header-inner {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
@@ -103,11 +103,11 @@
     .ocr-badge {
       font-size: 11px;
       font-weight: 700;
-      background: var(--green-soft);
-      color: var(--green);
-      padding: 2px 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 2px 9px;
       border-radius: 999px;
-      border: 1px solid #A7F3D0;
+      border: 1px solid #BFDBFE;
     }
 
     .brand-title-wrap p {
@@ -200,15 +200,15 @@
     }
 
     .btn-key-unset {
-      background: #F8FAFC;
-      color: var(--text-secondary);
-      border-color: #CBD5E1;
+      background: var(--coral-soft);
+      color: #C2410C;
+      border-color: #FED7AA;
     }
 
     .btn-key-set {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border-color: #BFDBFE;
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #A7F3D0;
     }
 
     /* API Key Drawer */
@@ -224,7 +224,7 @@
     }
 
     .api-drawer-inner {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -258,7 +258,7 @@
 
     /* Container */
     .container {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
       padding: 20px;
     }
@@ -317,7 +317,7 @@
     /* Workspace Layout */
     .workspace {
       display: grid;
-      grid-template-columns: 455px 1fr;
+      grid-template-columns: 490px 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -335,7 +335,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
@@ -353,7 +353,19 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--blue);
+    }
+
+    .tip-box {
+      background: var(--blue-soft);
+      border: 1px solid #BFDBFE;
+      color: #1E40AF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      line-height: 1.45;
     }
 
     /* Capture Buttons */
@@ -366,7 +378,7 @@
 
     .capture-btn {
       border-radius: var(--radius-md);
-      padding: 16px 12px;
+      padding: 15px 12px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -419,7 +431,7 @@
       border-radius: var(--radius-md);
       background: #F8FAFC;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       display: none;
     }
 
@@ -430,7 +442,7 @@
     .preview-img-wrap {
       position: relative;
       width: 100%;
-      max-height: 220px;
+      max-height: 210px;
       overflow: hidden;
       border-radius: 8px;
       background: #1E293B;
@@ -442,7 +454,7 @@
 
     .preview-img-wrap img {
       max-width: 100%;
-      max-height: 220px;
+      max-height: 210px;
       object-fit: contain;
       display: block;
     }
@@ -450,7 +462,7 @@
     .scan-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 41, 66, 0.80);
+      background: rgba(15, 41, 66, 0.82);
       color: #FFFFFF;
       display: none;
       flex-direction: column;
@@ -495,7 +507,6 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
     }
 
     .preview-actions .btn {
@@ -511,6 +522,7 @@
       line-height: 1.45;
       word-break: break-word;
       display: none;
+      margin-bottom: 12px;
     }
 
     .status-banner.show {
@@ -535,33 +547,103 @@
       border: 1px solid #FECACA;
     }
 
-    /* Raw OCR Text Box */
-    .raw-ocr-details {
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
+    /* Batch Staging Review Queue */
+    .batch-section {
+      display: none;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
-    .raw-ocr-details summary {
-      cursor: pointer;
-      font-weight: 600;
+    .batch-section.active {
+      display: block;
+    }
+
+    .batch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .batch-head h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
       color: var(--navy);
     }
 
-    .raw-ocr-pre {
-      margin: 6px 0 0;
-      padding: 8px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      white-space: pre-wrap;
-      max-height: 120px;
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 520px;
       overflow-y: auto;
-      font-family: inherit;
-      font-size: 11.5px;
+      padding-right: 2px;
     }
 
-    /* Form */
+    .staging-card {
+      border: 1.5px solid #BFDBFE;
+      background: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .staging-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .staging-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      background: #FFFFFF;
+      border: 1px solid #BFDBFE;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .staging-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .staging-grid input,
+    .staging-grid select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+
+    .staging-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .batch-save-bar {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .batch-save-bar .btn-green {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Single / Manual Form */
     .form-section-head {
       display: flex;
       align-items: center;
@@ -640,7 +722,7 @@
 
     .form-group textarea {
       resize: vertical;
-      min-height: 62px;
+      min-height: 58px;
     }
 
     .form-submit-row {
@@ -651,15 +733,15 @@
 
     .form-submit-row .btn-navy {
       flex: 1;
-      padding: 12px;
-      font-size: 14px;
+      padding: 11px;
+      font-size: 13.5px;
     }
 
     /* Right Database Panel */
     .db-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -670,8 +752,8 @@
 
     .search-box input {
       width: 100%;
-      padding: 10px 14px 10px 36px;
-      border: 1px solid #D1D5DB;
+      padding: 11px 14px 11px 38px;
+      border: 1.5px solid #CBD5E1;
       border-radius: var(--radius-md);
       font-size: 13.5px;
       background: #F9FAFB;
@@ -682,6 +764,7 @@
       outline: none;
       background: #FFFFFF;
       border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
 
     .search-box .s-icon {
@@ -691,6 +774,31 @@
       transform: translateY(-50%);
       color: var(--text-muted);
       font-size: 14px;
+    }
+
+    .quick-symptom-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .symptom-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid #DDD6FE;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .symptom-pill:hover {
+      background: #EDE9FE;
     }
 
     .filter-row {
@@ -774,6 +882,11 @@
       transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
+    .biz-card.inferred-highlight {
+      border-color: #C4B5FD;
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.08);
+    }
+
     .biz-card:hover {
       border-color: #CBD5E1;
       box-shadow: var(--shadow-md);
@@ -810,6 +923,16 @@
       background: #F3F4F6;
       color: #6B7280;
       border: 1px solid #E5E7EB;
+    }
+
+    .infer-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid #DDD6FE;
     }
 
     .card-icons {
@@ -882,6 +1005,21 @@
       font-size: 12px;
       color: var(--text-secondary);
       border-left: 3px solid #CBD5E1;
+    }
+
+    .inferred-tags-line {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .mini-tag {
+      font-size: 10.5px;
+      color: #4B5563;
+      background: #F3F4F6;
+      padding: 2px 6px;
+      border-radius: 4px;
     }
 
     .card-actions {
@@ -977,7 +1115,7 @@
     }
 
     /* Responsive */
-    @media (max-width: 1120px) {
+    @media (max-width: 1160px) {
       .workspace {
         grid-template-columns: 1fr;
       }
@@ -993,7 +1131,8 @@
       .cards-grid {
         grid-template-columns: 1fr;
       }
-      .form-grid {
+      .form-grid,
+      .staging-grid {
         grid-template-columns: 1fr;
       }
       .header-inner {
@@ -1013,13 +1152,13 @@
       <div class="brand-box">
         <div class="brand-icon">명</div>
         <div class="brand-title-wrap">
-          <h1>AI 명함 자동 판독 및 명함관리록 대시보드 <span class="ocr-badge">고대비 내장 무료 OCR v2</span></h1>
-          <p>고대비 흑백 보정 엔진 탑재 · API 키 없이 무료 자동 판독</p>
+          <h1>AI 다중 명함 일괄 판독 및 지능형 명함관리록 <span class="ocr-badge">Batch Vision + 상황추론 검색</span></h1>
+          <p>여러 장 동시 판독 · 검수 일괄 저장 · 현장 고장/업무 상황 추론 검색 지원</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="toggleApiBtn" class="btn btn-key-unset" onclick="toggleApiDrawer()">🔑 Gemini 키 설정 (선택)</button>
+        <button type="button" id="toggleApiBtn" class="btn btn-key-unset" onclick="toggleApiDrawer()">🔑 API 키 설정 (미입력)</button>
         <button type="button" class="btn" onclick="exportCSV()">📥 CSV 내보내기</button>
         <button type="button" class="btn" onclick="restoreSamples()">↻ 샘플 복원</button>
       </div>
@@ -1029,10 +1168,10 @@
     <div id="apiDrawer" class="api-drawer">
       <div class="api-drawer-inner">
         <div class="api-help">
-          💡 기본 판독은 <strong>API 키 없이 무제한 무료 내장 OCR</strong>로 작동합니다. 추가로 고정밀 Gemini AI 판독을 원할 때만 키를 입력하세요.
+          🛡️ 무료 Google Gemini API 키를 입력하면 현재 기기 브라우저에만 안전하게 저장됩니다. (검색 시에는 API 키가 소모되지 않습니다.)
         </div>
         <div class="api-input-group">
-          <input type="password" id="apiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력 (선택 사항)" autocomplete="off" />
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy... 형태의 Gemini API 키 입력" autocomplete="off" />
           <button type="button" class="btn btn-blue" onclick="saveApiKey()">키 저장</button>
           <button type="button" class="btn" onclick="clearApiKey()">삭제</button>
         </div>
@@ -1078,38 +1217,42 @@
 
     <!-- Main Workspace -->
     <section class="workspace">
-      <!-- Left: Scanner & Form -->
+      <!-- Left: Batch Scanner, Staging Queue & Manual Form -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title"><span class="dot"></span>명함 스캔 및 자동 판독기</h2>
-          <button type="button" class="btn btn-coral" style="padding:6px 11px; font-size:12px;" onclick="runSampleSimulation()">⚡ 샘플 명함 테스트</button>
+          <h2 class="panel-title"><span class="dot"></span>AI 다중 명함 스캔 및 일괄 판독기</h2>
+          <button type="button" class="btn btn-coral" style="padding:6px 11px; font-size:12px;" onclick="runBatchSampleSimulation()">⚡ 3장 일괄 판독 테스트</button>
+        </div>
+
+        <div class="tip-box">
+          💡 <strong>스마트 판독 안내:</strong> 명함 <strong>4~6장을 나란히 놓고 1회 촬영</strong>하면 API 1회 호출로 모두 추출되며, AI가 각 업체의 <strong>해결 가능한 현장 고장·상황 키워드</strong>까지 자동으로 추론해 저장합니다.
         </div>
 
         <!-- Hidden File Inputs -->
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleImageSelect(event)" />
-        <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFilesSelect(event)" />
+        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none;" onchange="handleFilesSelect(event)" />
 
         <div class="capture-grid">
           <div class="capture-btn capture-camera" onclick="document.getElementById('cameraInput').click()">
             <div class="cap-icon">📷</div>
             <div class="cap-main">카메라로 바로 촬영</div>
-            <div class="cap-sub">고대비 보정 후 무료 OCR 판독</div>
+            <div class="cap-sub">1장 또는 여러 장 동시 촬영</div>
           </div>
 
           <div class="capture-btn capture-upload" onclick="document.getElementById('galleryInput').click()">
-            <div class="cap-icon">🖼️</div>
-            <div class="cap-main">명함 이미지 업로드</div>
-            <div class="cap-sub">갤러리·스캔 파일 자동 인식</div>
+            <div class="cap-icon">🗂️</div>
+            <div class="cap-main">명함 사진 일괄 업로드</div>
+            <div class="cap-sub">갤러리 다중 파일 동시 선택 가능</div>
           </div>
         </div>
 
-        <!-- Preview & Status -->
+        <!-- Preview Box -->
         <div id="previewBox" class="preview-box">
           <div class="preview-img-wrap">
             <img id="previewImg" src="" alt="명함 미리보기" />
             <div id="scanOverlay" class="scan-overlay">
               <div class="spinner"></div>
-              <div id="scanProgressText">고대비 내장 OCR로 명함 글자를 읽고 있습니다...</div>
+              <div id="scanProgressText">AI가 사진 속 명함들을 일괄 판독 중입니다...</div>
             </div>
           </div>
 
@@ -1118,26 +1261,34 @@
           </div>
 
           <div class="preview-actions">
-            <button type="button" class="btn btn-green" onclick="analyzeWithBuiltInOCR()">🔍 내장 OCR 재판독 (무료·무제한)</button>
-            <button type="button" class="btn btn-blue" onclick="analyzeWithGeminiAI()">✨ Gemini AI 정밀 판독</button>
-            <button type="button" class="btn" onclick="clearPreview()">🗑️ 지우기</button>
+            <button type="button" class="btn btn-blue" onclick="reanalyzeLastImage()">🔄 현재 사진 다시 판독</button>
+            <button type="button" class="btn" onclick="clearPreview()">🗑️ 미리보기 닫기</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner"></div>
+
+        <!-- Batch Staging Review Queue -->
+        <div id="batchSection" class="batch-section">
+          <div class="batch-head">
+            <h3 id="batchTitle">📋 판독 완료 검수 대기열 (0건)</h3>
+            <button type="button" class="btn btn-danger-soft" style="padding:4px 9px; font-size:11.5px;" onclick="clearStagingQueue()">대기열 비우기</button>
           </div>
 
-          <div id="statusBanner" class="status-banner"></div>
+          <div id="batchList" class="batch-list"></div>
 
-          <details id="rawOcrBox" class="raw-ocr-details" style="display:none;">
-            <summary>📄 인식된 원본 텍스트 보기 (필요시 참고)</summary>
-            <pre id="rawOcrText" class="raw-ocr-pre"></pre>
-          </details>
+          <div class="batch-save-bar">
+            <button type="button" id="saveAllStagingBtn" class="btn btn-green" onclick="commitAllStagingCards()">✅ 검수 완료된 0건 명함관리록에 일괄 저장</button>
+          </div>
         </div>
 
-        <!-- Extracted Form -->
+        <!-- Single / Edit Form -->
         <div class="form-section-head">
-          <h3 id="formModeTitle">📝 판독 결과 확인 및 정보 입력</h3>
-          <button type="button" class="clear-link" onclick="resetForm()">+ 접수 입력 초기화</button>
+          <h3 id="formModeTitle">📝 개별 직접 입력 및 기존 명함 수정</h3>
+          <button type="button" class="clear-link" onclick="resetForm()">+ 입력 초기화</button>
         </div>
 
-        <form id="cardForm" onsubmit="saveCard(event)">
+        <form id="cardForm" onsubmit="saveSingleCard(event)">
           <input type="hidden" id="editId" value="" />
 
           <div class="form-grid">
@@ -1195,10 +1346,15 @@
               <label>주요 취급 품목 / 메모</label>
               <textarea id="fMemo" placeholder="주요 납품 품목, 면허, 담당 업무 메모"></textarea>
             </div>
+
+            <div class="form-group full">
+              <label>상황 추론 키워드 (쉼표로 구분 · 자동 생성 및 수동 추가 가능)</label>
+              <input type="text" id="fInferredTags" placeholder="예: 배관 누수, 밸브 교체, 펌프 고장, 동파 수리" />
+            </div>
           </div>
 
           <div class="form-submit-row">
-            <button type="submit" id="submitBtn" class="btn btn-navy">💾 명함관리록에 저장하기</button>
+            <button type="submit" id="submitBtn" class="btn btn-navy">💾 개별 명함 저장하기</button>
           </div>
         </form>
       </div>
@@ -1220,7 +1376,17 @@
         <div class="db-toolbar">
           <div class="search-box">
             <span class="s-icon">🔍</span>
-            <input type="text" id="searchInput" placeholder="성명, 회사명, 직책, 휴대폰 번호, 사업분야 메모 통합 검색..." oninput="renderCards()" />
+            <input type="text" id="searchInput" placeholder="성명·회사명 또는 '배관 누수', '냉동기 고장', '위험성평가' 등 현장 상황을 입력하세요..." oninput="renderCards()" />
+          </div>
+
+          <div class="quick-symptom-row">
+            <span>💡 상황 추론 테스트:</span>
+            <button type="button" class="symptom-pill" onclick="applyQuickSearch('배관 누수')">#배관 누수</button>
+            <button type="button" class="symptom-pill" onclick="applyQuickSearch('냉동기 점검')">#냉동기 점검</button>
+            <button type="button" class="symptom-pill" onclick="applyQuickSearch('펌프 고장')">#펌프 고장</button>
+            <button type="button" class="symptom-pill" onclick="applyQuickSearch('밀폐공간 작업')">#밀폐공간 작업</button>
+            <button type="button" class="symptom-pill" onclick="applyQuickSearch('유지관리자 선임')">#유지관리자 선임</button>
+            <button type="button" class="clear-link" onclick="applyQuickSearch('')" style="font-size:11.5px;">초기화</button>
           </div>
 
           <div class="filter-row">
@@ -1248,13 +1414,46 @@
     const API_KEY_STORAGE = 'gemini_vision_api_key_v1';
 
     let cards = [];
+    let stagingCards = [];
     let currentCategory = '전체';
     let onlyFavorites = false;
     let viewMode = 'card';
-    let currentPreviewDataUrl = '';
-    let currentOcrHighContrastDataUrl = '';
-    let currentOptimizedBase64 = '';
-    let currentOptimizedMime = 'image/jpeg';
+    let lastImageBase64 = '';
+    let lastImageMime = 'image/jpeg';
+
+    /* 현장 시설·기계·안전 연관어 추론 사전 (API 키 소모 없이 즉시 작동) */
+    const DOMAIN_ONTOLOGY = [
+      {
+        label: '배관·누수·밸브·펌프 분야',
+        triggers: ['배관', '누수', '동파', '용접', '밸브', '펌프', '급수', '오배수', '부스터', '감압변', '트랩', '스팀', '보온', '플랜지', '체크밸브', '유체', '수압'],
+        cardIndicators: ['배관', '누수', '밸브', '펌프', '용접', '보온', '유체', '급수', '오배수', '트랩', '감압변', '스팀', '설비', '기계', '소방']
+      },
+      {
+        label: '냉난방·공조·열원 설비 분야',
+        triggers: ['냉동기', '터보', '흡수식', '공조기', 'ahu', '냉각탑', '보일러', '열교환기', '냉난방', '에어컨', '시스템에어컨', '덕트', '송풍기', '팬코일', 'fcu', '냉매'],
+        cardIndicators: ['냉동기', '공조', '냉동', '보일러', '열교환기', '냉각탑', '냉난방', '덕트', '공조냉동', '에너지', '설비']
+      },
+      {
+        label: '전기·제어·자동제어·BMS 분야',
+        triggers: ['전기', '정전', '차단기', '변압기', '수배전', '인버터', '자동제어', 'bms', '센서', '계측', '조명', '발전기', 'ups', '통신'],
+        cardIndicators: ['전기', '제어', '자동제어', 'bms', '계측', '전력', '발전기', '통신', '시스템']
+      },
+      {
+        label: '소방·방재 설비 분야',
+        triggers: ['소방', '스프링클러', '화재', '감지기', '수신기', '소화전', '방재', '알람밸브', '완강기', '제연'],
+        cardIndicators: ['소방', '방재', '화재', '스프링클러', '위험물', '안전']
+      },
+      {
+        label: '안전보건·EHS·법정점검 분야',
+        triggers: ['안전', '위험성평가', '밀폐공간', '중대재해', '산업안전', '보건', '위험물', 'msds', '보호구', '추락', '질식', '안전교육', '컨설팅'],
+        cardIndicators: ['안전', 'ehs', '보건', '위험성평가', '밀폐공간', '중대재해', '산업안전', '지도사', '위험물']
+      },
+      {
+        label: '인허가·법정선임·성능점검 행정 분야',
+        triggers: ['선임', '신고', '유지관리자', '성능점검', '보수교육', '구청', '관공서', '법정', '검사', '인허가', '보고서', '경력수첩'],
+        cardIndicators: ['구청', '시청', '협회', '공단', '공사', '주무관', '유지관리자', '성능점검', '선임', '건축안전']
+      }
+    ];
 
     const SAMPLE_CARDS = [
       {
@@ -1269,6 +1468,7 @@
         address: '서울특별시 강남구 테헤란로 218, 11층',
         category: '설비/기계협력사',
         memo: '터보냉동기 오버홀, 흡수식 냉온수기 및 중앙공조기(AHU) 정밀점검 주력 협력사',
+        inferredTags: ['냉동기 고장', '냉방 불량', '공조기 점검', '배관 누수', '열원 설비 수리'],
         favorite: true,
         isSample: true,
         createdAt: new Date().toISOString()
@@ -1285,6 +1485,7 @@
         address: '경기도 성남시 분당구 판교역로 192번길 14',
         category: '안전/EHS',
         memo: '밀폐공간 작업 프로그램, 위험성평가 정기 컨설팅 및 법정 안전점검 자문',
+        inferredTags: ['밀폐공간 작업', '위험성평가', '중대재해 대비', '법정 안전점검', '안전보건 자문'],
         favorite: true,
         isSample: true,
         createdAt: new Date().toISOString()
@@ -1301,6 +1502,7 @@
         address: '서울특별시 강남구 학동로 426 (삼성동)',
         category: '관공서/협회',
         memo: '기계설비유지관리자 선임 신고 및 성능점검 결과 보고서 접수 담당',
+        inferredTags: ['유지관리자 선임', '성능점검 보고서', '기계설비 인허가', '관공서 행정'],
         favorite: false,
         isSample: true,
         createdAt: new Date().toISOString()
@@ -1317,6 +1519,7 @@
         address: '인천광역시 서구 가재울로 54번길 22',
         category: '설비/기계협력사',
         memo: '부스터펌프, 오배수 수중펌프 교체 및 비상발전기 연료탱크 밸브류 납품',
+        inferredTags: ['배관 누수', '밸브 교체', '펌프 고장', '급수 압력 저하', '오배수 펌프 수리'],
         favorite: true,
         isSample: true,
         createdAt: '2026-09-15T09:00:00.000Z'
@@ -1349,10 +1552,10 @@
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2700);
     }
 
-    /* API Key Management (Optional) */
+    /* API Key Management */
     function toggleApiDrawer(forceOpen) {
       const drawer = document.getElementById('apiDrawer');
       if (typeof forceOpen === 'boolean') {
@@ -1375,7 +1578,7 @@
       localStorage.setItem(API_KEY_STORAGE, val);
       updateApiKeyUI();
       toggleApiDrawer(false);
-      showToast('Gemini API 키가 저장되었습니다.');
+      showToast('Gemini API 키가 현재 브라우저에 저장되었습니다.');
     }
 
     function clearApiKey() {
@@ -1390,10 +1593,10 @@
       const btn = document.getElementById('toggleApiBtn');
       if (key) {
         btn.className = 'btn btn-key-set';
-        btn.textContent = '🔑 Gemini 키 등록됨';
+        btn.textContent = '🔑 API 키 등록됨';
       } else {
         btn.className = 'btn btn-key-unset';
-        btn.textContent = '🔑 Gemini 키 설정 (선택)';
+        btn.textContent = '🔑 API 키 설정 (미입력)';
       }
     }
 
@@ -1408,71 +1611,37 @@
       banner.textContent = text;
     }
 
-    /* Dual Image Processing: Color Preview + High-Contrast Grayscale for OCR */
-    function processBusinessCardImage(file) {
+    /* High-Resolution Multi-Card Compression (1600px, JPEG 0.85) */
+    function compressImageForBatch(file, maxWidth = 1600, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            // 1. Color preview & Gemini Vision용 (1280px)
-            let pWidth = img.width;
-            let pHeight = img.height;
-            if (pWidth > 1280) {
-              pHeight = Math.round((pHeight * 1280) / pWidth);
-              pWidth = 1280;
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
             }
-            const pCanvas = document.createElement('canvas');
-            pCanvas.width = pWidth;
-            pCanvas.height = pHeight;
-            const pCtx = pCanvas.getContext('2d');
-            pCtx.fillStyle = '#FFFFFF';
-            pCtx.fillRect(0, 0, pWidth, pHeight);
-            pCtx.drawImage(img, 0, 0, pWidth, pHeight);
-            const previewDataUrl = pCanvas.toDataURL('image/jpeg', 0.85);
-            const base64 = previewDataUrl.split(',')[1];
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
 
-            // 2. OCR 전용 고대비 흑백 보정 이미지 (1600px, 명암 대비 1.65배 강조)
-            let oWidth = img.width;
-            let oHeight = img.height;
-            if (oWidth > 1600) {
-              oHeight = Math.round((oHeight * 1600) / oWidth);
-              oWidth = 1600;
-            }
-            const oCanvas = document.createElement('canvas');
-            oCanvas.width = oWidth;
-            oCanvas.height = oHeight;
-            const oCtx = oCanvas.getContext('2d');
-            oCtx.fillStyle = '#FFFFFF';
-            oCtx.fillRect(0, 0, oWidth, oHeight);
-            oCtx.drawImage(img, 0, 0, oWidth, oHeight);
-
-            // Pixel-level Grayscale + Contrast Stretch (사파리·삼성 인터넷 100% 호환)
-            const imgData = oCtx.getImageData(0, 0, oWidth, oHeight);
-            const data = imgData.data;
-            const contrast = 1.65;
-            const intercept = 128 * (1 - contrast);
-            for (let i = 0; i < data.length; i += 4) {
-              const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-              let adj = lum * contrast + intercept;
-              if (adj < 0) adj = 0;
-              if (adj > 255) adj = 255;
-              data[i] = adj;
-              data[i + 1] = adj;
-              data[i + 2] = adj;
-            }
-            oCtx.putImageData(imgData, 0, 0);
-            const ocrHighContrastDataUrl = oCanvas.toDataURL('image/png');
-
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const base64 = dataUrl.split(',')[1];
             const originalKB = Math.round(file.size / 1024);
             const compressedKB = Math.round((base64.length * 3) / 4 / 1024);
 
             resolve({
-              previewDataUrl,
-              ocrHighContrastDataUrl,
+              dataUrl,
               base64,
               mimeType: 'image/jpeg',
-              metaText: `고대비 보정 완료: ${oWidth}×${oHeight}px (${originalKB}KB → ${compressedKB}KB)`
+              metaText: `최적화 완료: ${width}×${height}px (${originalKB}KB → ${compressedKB}KB)`
             });
           };
           img.onerror = () => reject(new Error('이미지 파일을 불러올 수 없습니다.'));
@@ -1483,269 +1652,88 @@
       });
     }
 
-    async function handleImageSelect(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+    async function handleFilesSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
       event.target.value = '';
 
-      try {
-        const processed = await processBusinessCardImage(file);
-        currentPreviewDataUrl = processed.previewDataUrl;
-        currentOcrHighContrastDataUrl = processed.ocrHighContrastDataUrl;
-        currentOptimizedBase64 = processed.base64;
-        currentOptimizedMime = processed.mimeType;
-
-        document.getElementById('previewImg').src = processed.previewDataUrl;
-        document.getElementById('imageMetaText').textContent = processed.metaText;
-        document.getElementById('previewBox').classList.add('active');
-
-        await analyzeWithBuiltInOCR();
-      } catch (err) {
-        setStatusBanner('error', `⚠️ ${err.message}`);
-      }
-    }
-
-    function clearPreview() {
-      currentPreviewDataUrl = '';
-      currentOcrHighContrastDataUrl = '';
-      currentOptimizedBase64 = '';
-      document.getElementById('previewImg').src = '';
-      document.getElementById('previewBox').classList.remove('active');
-      document.getElementById('rawOcrBox').style.display = 'none';
-      document.getElementById('rawOcrText').textContent = '';
-      setStatusBanner('', '');
-    }
-
-    /* Built-in Free OCR (Tesseract.js - High-Contrast Engine) */
-    async function analyzeWithBuiltInOCR() {
-      const targetImage = currentOcrHighContrastDataUrl || currentPreviewDataUrl;
-      if (!targetImage) {
-        showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
-        return;
-      }
-
-      if (typeof Tesseract === 'undefined') {
-        setStatusBanner('error', '⚠️ 내장 OCR 엔진 로딩 중입니다. 잠시 후 다시 눌러주세요.');
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      if (!apiKey) {
+        toggleApiDrawer(true);
+        setStatusBanner('error', '🔑 API 키 미입력 — 상단 [API 키 설정]에 무료 Gemini API 키를 저장한 뒤 다시 촬영·업로드해 주세요.');
         return;
       }
 
       const overlay = document.getElementById('scanOverlay');
       const progressText = document.getElementById('scanProgressText');
       overlay.classList.add('active');
-      progressText.textContent = '고대비 내장 OCR 엔진 준비 중...';
-      setStatusBanner('info', '⏳ 고대비 흑백 보정된 명함에서 한국어·영문 글자를 판독 중입니다...');
+
+      let totalExtracted = 0;
 
       try {
-        const worker = await Tesseract.createWorker('kor+eng', 1, {
-          logger: (m) => {
-            if (m.status === 'recognizing text') {
-              const pct = Math.round((m.progress || 0) * 100);
-              progressText.textContent = `명함 글자 정밀 판독 중... ${pct}%`;
-            } else if (m.status === 'loading language traineddata') {
-              progressText.textContent = '한국어·영어 인식 데이터 불러오는 중...';
-            }
-          }
-        });
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const optimized = await compressImageForBatch(file, 1600, 0.85);
 
-        const ret = await worker.recognize(targetImage);
-        await worker.terminate();
+          lastImageBase64 = optimized.base64;
+          lastImageMime = optimized.mimeType;
 
-        const rawText = (ret && ret.data && ret.data.text) ? ret.data.text.trim() : '';
-        document.getElementById('rawOcrText').textContent = rawText || '(인식된 텍스트 없음)';
-        document.getElementById('rawOcrBox').style.display = 'block';
+          document.getElementById('previewImg').src = optimized.dataUrl;
+          document.getElementById('imageMetaText').textContent =
+            files.length > 1
+              ? `[${i + 1}/${files.length}번째 사진] ${optimized.metaText}`
+              : optimized.metaText;
+          document.getElementById('previewBox').classList.add('active');
 
-        if (!rawText) {
-          setStatusBanner('error', '⚠️ 사진에서 글자를 찾지 못했습니다. 밝은 곳에서 명함이 꽉 차게 다시 촬영해 주세요.');
-          return;
+          progressText.textContent =
+            files.length > 1
+              ? `사진 ${i + 1}/${files.length}장 속 명함 및 상황 키워드 추론 중...`
+              : '사진 속 모든 명함과 현장 상황 키워드를 AI가 일괄 추론 중입니다...';
+          setStatusBanner('info', `⏳ ${progressText.textContent}`);
+
+          const extractedList = await callGeminiBatchVision(optimized.base64, optimized.mimeType, apiKey);
+          extractedList.forEach(item => {
+            const tagsArr = Array.isArray(item.inferredTags)
+              ? item.inferredTags
+              : (typeof item.inferredTags === 'string' ? item.inferredTags.split(',').map(t => t.trim()).filter(Boolean) : []);
+
+            stagingCards.push({
+              tempId: 'stg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              name: item.name || '',
+              position: item.position || '',
+              company: item.company || '',
+              department: item.department || '',
+              mobile: item.mobile || '',
+              phone: item.phone || '',
+              email: item.email || '',
+              address: item.address || '',
+              category: normalizeCategory(item.category),
+              memo: item.memo || '',
+              inferredTagsStr: tagsArr.join(', ')
+            });
+          });
+          totalExtracted += extractedList.length;
+          renderStagingQueue();
         }
 
-        const parsed = parseKoreanBusinessCardText(rawText);
-        fillFormWithData(parsed);
-
-        setStatusBanner('success', '✅ 고대비 내장 OCR 판독 완료! 아래 자동 입력된 내용을 확인·보완한 뒤 저장하세요.');
-        showToast('명함 정보가 자동으로 입력되었습니다.');
+        if (totalExtracted > 0) {
+          setStatusBanner('success', `✅ 총 ${totalExtracted}건의 명함과 현장 상황 키워드가 추출되었습니다. 아래 검수 대기열을 확인한 뒤 [일괄 저장]을 눌러주세요.`);
+          showToast(`${totalExtracted}건의 명함이 추출되었습니다!`);
+        } else {
+          setStatusBanner('error', '⚠️ 사진에서 명함 정보를 찾지 못했습니다. 글자가 선명하게 보이도록 다시 촬영해 주세요.');
+        }
       } catch (err) {
-        setStatusBanner('error', `⛔ 내장 OCR 오류: ${err.message || '다시 시도해 주세요.'}`);
+        const rawMsg = err.message || '알 수 없는 오류가 발생했습니다.';
+        const parts = rawMsg.split('|');
+        const detail = parts[1] || rawMsg;
+        setStatusBanner('error', `⛔ ${detail}`);
       } finally {
         overlay.classList.remove('active');
       }
     }
 
-    /* Enhanced Korean/English Business Card Parser */
-    function parseKoreanBusinessCardText(rawText) {
-      const lines = rawText
-        .split(/\r?\n/)
-        .map(l => l.replace(/[|│┃•·▪■□◆◇▶▷]/g, ' ').replace(/\s+/g, ' ').trim())
-        .filter(l => l.length >= 2);
-
-      let email = '';
-      let mobile = '';
-      let phone = '';
-      let address = '';
-      let company = '';
-      let department = '';
-      let position = '';
-      let name = '';
-      const memoLines = [];
-
-      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+(?:\.[a-zA-Z]{2,}|\.)/;
-      const mobileRegex = /(01[016789])[-.\s)]?(\d{3,4})[-.\s]?(\d{4})/;
-      const phoneRegex = /(0\d{1,2})[-.\s)]?(\d{3,4})[-.\s]?(\d{4})/;
-
-      const positionKeywords = [
-        '대표이사', '대표', '사장', '부사장', '전무이사', '전무', '상무이사', '상무',
-        '이사', '본부장', '실장', '소장', '지사장', '센터장', '팀장', '파트장',
-        '부장', '차장', '과장', '대리', '주임', '사원', '주무관', '사무관',
-        '책임연구원', '선임연구원', '연구원', '기술사', '기사', '지도사', '매니저',
-        '서비스엔지니어', '엔지니어', '프로', '책임', '선임', '수석'
-      ];
-
-      // (주) 앞·뒤 배치 및 대표 대기업/설비 상호 우선 인식
-      const companyPriorityRegex = /(\(주\)|㈜|주식회사|\(유\)|유한회사)\s*[가-힣A-Za-z0-9]+|[가-힣A-Za-z0-9]+\s*(\(주\)|㈜|주식회사)|LG전자|삼성전자|현대|두산|SK|KT|GS|롯데|포스코|한화|효성|LS|코오롱|귀뚜라미|경동나비엔|캐리어|센추리|신성이엔지|오텍캐리어/;
-      const companySuffixKeywords = [
-        '엔지니어링', '건설', '설비', '기계', '전기', '소방', '산업', '테크', '솔루텍',
-        '시스템', '기술', '공업', '종합', '연구원', '기술원', '협회', '공단', '공사', '구청', '시청'
-      ];
-
-      const addressKeywords = [
-        '특별시', '광역시', '특별자치', '경기도', '강원', '충청', '전라', '경상', '제주',
-        '서울', '인천', '부산', '대구', '대전', '광주', '울산', '수원', '성남', '용인',
-        '테헤란로', '강남구', '서초구', '송파구', '영등포구', '금천구', '구로구', '광평로',
-        '번길', '로 ', '길 ', '동 ', '층', '호'
-      ];
-
-      // 1차 패스: 이메일, 전화번호, 주소, 확실한 회사명 추출
-      lines.forEach(line => {
-        const em = line.match(emailRegex);
-        if (em && !email) {
-          let foundEmail = em[0];
-          if (foundEmail.endsWith('.')) {
-            foundEmail += 'com';
-          }
-          email = foundEmail;
-        }
-
-        const mob = line.match(mobileRegex);
-        if (mob && !mobile) {
-          mobile = `${mob[1]}-${mob[2]}-${mob[3]}`;
-        }
-
-        const ph = line.match(phoneRegex);
-        if (ph && !ph[1].startsWith('01') && !phone) {
-          phone = `${ph[1]}-${ph[2]}-${ph[3]}`;
-        }
-
-        if (!address && addressKeywords.some(k => line.includes(k)) && /\d/.test(line)) {
-          address = line.replace(/^(주소|본사|사업장|Add|Address)[:.\s]*/i, '').trim();
-        }
-
-        if (!company && companyPriorityRegex.test(line)) {
-          company = line.replace(/^(회사|상호)[:.\s]*/i, '').trim();
-        }
-      });
-
-      // 2차 패스: 일반 회사명, 부서, 직책, 성명(한·영 혼합 포함) 추출
-      lines.forEach(line => {
-        if (email && line.includes(email.split('@')[0])) return;
-        if (mobile && line.replace(/\D/g, '').includes(mobile.replace(/\D/g, ''))) return;
-        if (address && line === address) return;
-
-        if (!company && companySuffixKeywords.some(k => line.includes(k)) && !addressKeywords.some(k => line.includes(k))) {
-          company = line;
-          return;
-        }
-
-        // 한글 성명 + 영문 성명 한 줄 패턴 (예: "이광훈 kwanghun lee", "홍 길 동 Hong Gil Dong")
-        const korEngNameMatch = line.match(/^([가-힣]{2,4})\s+[A-Za-z][A-Za-z\s.-]{3,}$/);
-        if (korEngNameMatch && !name) {
-          name = korEngNameMatch[1];
-          return;
-        }
-
-        // 띄어쓰기 된 3글자 한글 이름 (예: "이 광 훈")
-        const spacedKorMatch = line.match(/^([가-힣])\s+([가-힣])\s+([가-힣])$/);
-        if (spacedKorMatch && !name) {
-          name = spacedKorMatch[1] + spacedKorMatch[2] + spacedKorMatch[3];
-          return;
-        }
-
-        // 직책 포함 줄 분석
-        const matchedPos = positionKeywords.find(p => line.includes(p));
-        if (matchedPos) {
-          if (!position) {
-            position = matchedPos;
-          }
-          // 같은 줄에 부서명(예: 강남센터1)이 같이 있으면 부서로 분리
-          const deptMatch = line.match(/([가-힣A-Za-z0-9]+(센터|팀|부|실|사업부)\d*)/);
-          if (deptMatch && !department) {
-            department = deptMatch[1];
-          }
-          // 같은 줄에 이름이 붙어 있으면 추출
-          const possibleName = line
-            .replace(matchedPos, '')
-            .replace(department || '', '')
-            .replace(/[^가-힣\s]/g, '')
-            .replace(/\s+/g, '')
-            .trim();
-          if (!name && possibleName.length >= 2 && possibleName.length <= 4) {
-            name = possibleName;
-          }
-          return;
-        }
-
-        // 부서 단독 줄
-        if (!department && /(부서|사업부|기술부|영업부|관리부|공무팀|설비팀|안전팀|센터\d*|팀|실)$/.test(line) && line.length <= 18) {
-          department = line;
-          return;
-        }
-
-        // 순수 한글 3글자 이름 단독 줄
-        const compactKor = line.replace(/\s+/g, '');
-        if (!name && /^[가-힣]{3}$/.test(compactKor) && !companySuffixKeywords.some(k => compactKor.includes(k))) {
-          name = compactKor;
-          return;
-        }
-
-        if (line.length >= 4 && !/^www\.|^http|^\(\d{5}\)/i.test(line) && line !== company) {
-          memoLines.push(line);
-        }
-      });
-
-      // 이메일 아이디에서 영문 이름 힌트 보완 (성명이 비어있을 경우)
-      if (!name && email) {
-        const localPart = email.split('@')[0];
-        if (/^[a-z]+\.[a-z]+$/i.test(localPart)) {
-          memoLines.unshift(`영문명 참고: ${localPart.replace('.', ' ')}`);
-        }
-      }
-
-      const fullText = rawText.toLowerCase();
-      let category = '기타';
-      if (/안전|ehs|보건|위험물|소방|방재|중대재해/.test(fullText)) {
-        category = '안전/EHS';
-      } else if (/구청|시청|협회|공단|공사|연구원|기술원/.test(fullText)) {
-        category = '관공서/협회';
-      } else if (/기계|설비|공조|냉동|보일러|펌프|밸브|배관|엔지니어|솔루텍|lg전자|삼성전자|플랜트|전기/.test(fullText)) {
-        category = '설비/기계협력사';
-      }
-
-      return {
-        name,
-        position,
-        company,
-        department,
-        mobile,
-        phone,
-        email,
-        address,
-        category,
-        memo: memoLines.slice(0, 2).join(' / ')
-      };
-    }
-
-    /* Optional Gemini Vision AI OCR */
-    async function analyzeWithGeminiAI() {
-      if (!currentOptimizedBase64) {
+    async function reanalyzeLastImage() {
+      if (!lastImageBase64) {
         showToast('먼저 명함 사진을 촬영하거나 업로드해 주세요.');
         return;
       }
@@ -1753,49 +1741,88 @@
       const apiKey = (localStorage.getItem(API_KEY_STORAGE) || '').trim();
       if (!apiKey) {
         toggleApiDrawer(true);
-        setStatusBanner('error', '🔑 Gemini AI 정밀 판독을 쓰려면 상단에 API 키를 입력하거나, 초록색 [내장 OCR 재판독] 버튼을 사용해 주세요.');
+        setStatusBanner('error', '🔑 상단에 Gemini API 키를 먼저 저장해 주세요.');
         return;
       }
 
       const overlay = document.getElementById('scanOverlay');
       const progressText = document.getElementById('scanProgressText');
       overlay.classList.add('active');
-      progressText.textContent = 'Gemini Vision AI 정밀 판독 중...';
-      setStatusBanner('info', '⏳ Gemini AI가 명함 문맥을 정밀 분석 중입니다...');
+      progressText.textContent = '현재 사진 속 명함들을 다시 판독 중입니다...';
+      setStatusBanner('info', '⏳ Gemini Vision AI가 다시 판독 중입니다...');
 
       try {
-        const extracted = await callGeminiVision(currentOptimizedBase64, currentOptimizedMime, apiKey);
-        fillFormWithData(extracted);
-        setStatusBanner('success', '✨ Gemini AI 정밀 판독 완료! 아래 내용을 확인 후 저장하세요.');
-        showToast('Gemini AI 판독이 완료되었습니다.');
+        const extractedList = await callGeminiBatchVision(lastImageBase64, lastImageMime, apiKey);
+        extractedList.forEach(item => {
+          const tagsArr = Array.isArray(item.inferredTags)
+            ? item.inferredTags
+            : (typeof item.inferredTags === 'string' ? item.inferredTags.split(',').map(t => t.trim()).filter(Boolean) : []);
+
+          stagingCards.push({
+            tempId: 'stg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name: item.name || '',
+            position: item.position || '',
+            company: item.company || '',
+            department: item.department || '',
+            mobile: item.mobile || '',
+            phone: item.phone || '',
+            email: item.email || '',
+            address: item.address || '',
+            category: normalizeCategory(item.category),
+            memo: item.memo || '',
+            inferredTagsStr: tagsArr.join(', ')
+          });
+        });
+        renderStagingQueue();
+        setStatusBanner('success', `✅ 재판독 완료! ${extractedList.length}건이 검수 대기열에 추가되었습니다.`);
       } catch (err) {
         const rawMsg = err.message || '알 수 없는 오류가 발생했습니다.';
         const parts = rawMsg.split('|');
-        const detail = parts[1] || rawMsg;
-        setStatusBanner('error', `⛔ ${detail} (대신 [내장 OCR 재판독] 버튼으로 무료 인식 가능)`);
+        setStatusBanner('error', `⛔ ${parts[1] || rawMsg}`);
       } finally {
         overlay.classList.remove('active');
       }
     }
 
-    async function callGeminiVision(base64Data, mimeType, apiKey) {
-      const promptText = `첨부된 명함 이미지를 판독하여 반드시 아래 JSON 형식으로만 응답하세요. 마크다운 백틱이나 부가 설명은 절대 포함하지 마세요.
-{
-  "name": "성명",
-  "position": "직책 또는 직급",
-  "company": "회사명 또는 기관명",
-  "department": "부서 또는 팀명",
-  "mobile": "휴대폰 번호 (예: 010-0000-0000)",
-  "phone": "유선전화 또는 팩스 번호",
-  "email": "이메일 주소",
-  "address": "사업장 주소",
-  "category": "설비/기계협력사, 안전/EHS, 관공서/협회, 기타 중 가장 적절한 항목 1개",
-  "memo": "명함에 기재된 주요 취급 품목, 면허, 사업 분야 요약"
-}
-식별되지 않는 항목은 빈 문자열("")로 반환하세요.`;
+    function clearPreview() {
+      lastImageBase64 = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('previewBox').classList.remove('active');
+      setStatusBanner('', '');
+    }
+
+    function normalizeCategory(cat) {
+      const validCats = ['설비/기계협력사', '안전/EHS', '관공서/협회', '기타'];
+      return validCats.includes(cat) ? cat : '기타';
+    }
+
+    /* Multi-Card Gemini Vision API Call with Situation Inference Tags */
+    async function callGeminiBatchVision(base64Data, mimeType, apiKey) {
+      const promptText = `첨부된 사진 안에 있는 모든 명함(1장일 수도 있고 여러 장이 나란히 놓여 있을 수도 있음)을 각각 정확히 판독하여 반드시 아래 JSON 배열 형식으로만 응답하세요. 마크다운 백틱이나 부가 설명은 절대 포함하지 마세요.
+
+[
+  {
+    "name": "성명",
+    "position": "직책 또는 직급",
+    "company": "회사명 또는 기관명",
+    "department": "부서 또는 팀명",
+    "mobile": "휴대폰 번호 (예: 010-0000-0000)",
+    "phone": "유선전화 또는 팩스 번호",
+    "email": "이메일 주소",
+    "address": "사업장 주소",
+    "category": "설비/기계협력사, 안전/EHS, 관공서/협회, 기타 중 가장 적절한 항목 1개",
+    "memo": "명함에 기재된 주요 취급 품목, 면허, 사업 분야 요약",
+    "inferredTags": ["이 업체에 연락하게 될 현장 고장·작업·업무 상황 키워드 5~7개 (예: 배관 누수, 밸브 교체, 펌프 고장, 냉동기 점검, 위험성평가 등)"]
+  }
+]
+
+주의사항:
+- 사진에 명함이 4장 있으면 배열 안에 객체 4개를 순서대로 모두 반환하세요.
+- inferredTags는 명함에 직접 적히지 않았더라도 회사명·부서·직책·취급품목을 바탕으로 시설·기계·안전 관리자가 검색할 법한 구체적 상황 키워드를 추론해 채우세요.
+- 식별되지 않는 문자열 항목은 빈 문자열("")로 반환하세요.`;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000);
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1811,7 +1838,7 @@
               ]
             }],
             generationConfig: {
-              temperature: 0.1,
+              temperature: 0.15,
               responseMimeType: 'application/json'
             }
           })
@@ -1830,7 +1857,7 @@
             throw new Error(`AUTH_ERR|API 키·권한 오류 (${response.status}): ${serverMsg || '키 값을 확인하세요'}`);
           }
           if (response.status === 429) {
-            throw new Error(`RATE_LIMIT|할당량 초과 (429): ${serverMsg || '한도 초과'}`);
+            throw new Error(`RATE_LIMIT|할당량 초과 (429): ${serverMsg || '잠시 후 다시 판독을 눌러주세요'}`);
           }
           throw new Error(`HTTP_ERR|서버 응답 오류 (${response.status}): ${serverMsg || '잠시 후 재시도하세요'}`);
         }
@@ -1838,83 +1865,196 @@
         const result = await response.json();
         const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         if (!rawText) {
-          throw new Error('EMPTY_RES|AI 응답이 비어 있습니다.');
+          throw new Error('EMPTY_RES|AI 응답이 비어 있습니다. 명함이 잘 보이도록 다시 촬영해 주세요.');
         }
 
         const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const firstBrace = cleaned.indexOf('{');
-        const lastBrace = cleaned.lastIndexOf('}');
-        const jsonStr = (firstBrace !== -1 && lastBrace !== -1) ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+        let parsed;
+        if (cleaned.startsWith('[')) {
+          const lastBracket = cleaned.lastIndexOf(']');
+          parsed = JSON.parse(lastBracket !== -1 ? cleaned.slice(0, lastBracket + 1) : cleaned);
+        } else {
+          const firstBrace = cleaned.indexOf('{');
+          const lastBrace = cleaned.lastIndexOf('}');
+          const obj = JSON.parse((firstBrace !== -1 && lastBrace !== -1) ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned);
+          parsed = Array.isArray(obj) ? obj : [obj];
+        }
 
-        return JSON.parse(jsonStr);
+        return Array.isArray(parsed) ? parsed : [];
       } catch (err) {
         clearTimeout(timeoutId);
         if (err.name === 'AbortError') {
-          throw new Error('TIMEOUT|네트워크 응답 시간 초과 (20초)');
+          throw new Error('TIMEOUT|네트워크 응답 시간 초과 (30초) — [현재 사진 다시 판독]을 눌러주세요');
         }
         throw err;
       }
     }
 
-    function fillFormWithData(data) {
-      document.getElementById('fName').value = data.name || '';
-      document.getElementById('fPosition').value = data.position || '';
-      document.getElementById('fCompany').value = data.company || '';
-      document.getElementById('fDepartment').value = data.department || '';
-      document.getElementById('fMobile').value = data.mobile || '';
-      document.getElementById('fPhone').value = data.phone || '';
-      document.getElementById('fEmail').value = data.email || '';
-      document.getElementById('fAddress').value = data.address || '';
-      document.getElementById('fMemo').value = data.memo || '';
+    /* Batch Staging Queue Management */
+    function renderStagingQueue() {
+      const section = document.getElementById('batchSection');
+      const listEl = document.getElementById('batchList');
+      const titleEl = document.getElementById('batchTitle');
+      const saveAllBtn = document.getElementById('saveAllStagingBtn');
 
-      const validCats = ['설비/기계협력사', '안전/EHS', '관공서/협회', '기타'];
-      document.getElementById('fCategory').value = validCats.includes(data.category) ? data.category : '기타';
+      if (stagingCards.length === 0) {
+        section.classList.remove('active');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      section.classList.add('active');
+      titleEl.textContent = `📋 판독 완료 검수 대기열 (${stagingCards.length}건)`;
+      saveAllBtn.textContent = `✅ 검수 완료된 ${stagingCards.length}건 명함관리록에 일괄 저장`;
+
+      listEl.innerHTML = stagingCards.map((item, idx) => `
+        <div class="staging-card">
+          <div class="staging-card-top">
+            <span class="staging-num">#${idx + 1} 판독 명함</span>
+            <button type="button" class="clear-link" onclick="removeStagingItem('${item.tempId}')">✕ 제외</button>
+          </div>
+          <div class="staging-grid">
+            <input type="text" placeholder="성명 *" value="${escapeHtml(item.name)}" oninput="updateStagingField('${item.tempId}', 'name', this.value)" />
+            <input type="text" placeholder="직책 / 직급" value="${escapeHtml(item.position)}" oninput="updateStagingField('${item.tempId}', 'position', this.value)" />
+            <input type="text" placeholder="회사명 *" value="${escapeHtml(item.company)}" oninput="updateStagingField('${item.tempId}', 'company', this.value)" />
+            <input type="text" placeholder="부서 / 팀" value="${escapeHtml(item.department)}" oninput="updateStagingField('${item.tempId}', 'department', this.value)" />
+            <input type="tel" placeholder="휴대폰 번호 *" value="${escapeHtml(item.mobile)}" oninput="updateStagingField('${item.tempId}', 'mobile', this.value)" />
+            <select onchange="updateStagingField('${item.tempId}', 'category', this.value)">
+              <option value="설비/기계협력사" ${item.category === '설비/기계협력사' ? 'selected' : ''}>설비/기계협력사</option>
+              <option value="안전/EHS" ${item.category === '안전/EHS' ? 'selected' : ''}>안전/EHS</option>
+              <option value="관공서/협회" ${item.category === '관공서/협회' ? 'selected' : ''}>관공서/협회</option>
+              <option value="기타" ${item.category === '기타' ? 'selected' : ''}>기타</option>
+            </select>
+            <input type="email" placeholder="이메일" value="${escapeHtml(item.email)}" oninput="updateStagingField('${item.tempId}', 'email', this.value)" />
+            <input type="tel" placeholder="유선전화/팩스" value="${escapeHtml(item.phone)}" oninput="updateStagingField('${item.tempId}', 'phone', this.value)" />
+            <input type="text" class="full" placeholder="사업장 주소" value="${escapeHtml(item.address)}" oninput="updateStagingField('${item.tempId}', 'address', this.value)" />
+            <input type="text" class="full" placeholder="주요 취급 품목 / 메모" value="${escapeHtml(item.memo)}" oninput="updateStagingField('${item.tempId}', 'memo', this.value)" />
+            <input type="text" class="full" style="background:#F5F3FF; border-color:#DDD6FE;" placeholder="💡 AI 추론 상황 키워드 (예: 배관 누수, 밸브 교체)" value="${escapeHtml(item.inferredTagsStr)}" oninput="updateStagingField('${item.tempId}', 'inferredTagsStr', this.value)" />
+          </div>
+        </div>
+      `).join('');
     }
 
-    /* Sample Card Simulation (Tests Real High-Contrast Built-in OCR) */
-    async function runSampleSimulation() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1000;
-      canvas.height = 560;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, 1000, 560);
-      ctx.fillStyle = '#0F2942';
-      ctx.fillRect(0, 0, 24, 560);
-
-      ctx.fillStyle = '#111827';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText('(주)태성열교환기보일러기술', 64, 95);
-
-      ctx.font = 'bold 46px sans-serif';
-      ctx.fillText('강동현', 64, 185);
-
-      ctx.font = '600 28px sans-serif';
-      ctx.fillText('기술영업부 이사', 235, 185);
-
-      ctx.font = '24px sans-serif';
-      ctx.fillText('010-5412-9083', 64, 275);
-      ctx.fillText('02-6210-4400', 64, 320);
-      ctx.fillText('dh.kang@taesungboiler.co.kr', 64, 365);
-      ctx.fillText('서울특별시 영등포구 선유로 146, 504호', 64, 415);
-      ctx.fillText('판형열교환기 세관 및 스팀트랩 정비 전문', 64, 470);
-
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-      currentPreviewDataUrl = dataUrl;
-      currentOcrHighContrastDataUrl = dataUrl;
-      currentOptimizedBase64 = dataUrl.split(',')[1];
-      currentOptimizedMime = 'image/jpeg';
-
-      document.getElementById('previewImg').src = dataUrl;
-      document.getElementById('imageMetaText').textContent = '샘플 명함 이미지 생성됨 (1000×560px)';
-      document.getElementById('previewBox').classList.add('active');
-
-      await analyzeWithBuiltInOCR();
+    function updateStagingField(tempId, field, value) {
+      const target = stagingCards.find(s => s.tempId === tempId);
+      if (target) {
+        target[field] = value;
+      }
     }
 
-    /* CRUD Operations */
-    function saveCard(event) {
+    function removeStagingItem(tempId) {
+      stagingCards = stagingCards.filter(s => s.tempId !== tempId);
+      renderStagingQueue();
+    }
+
+    function clearStagingQueue() {
+      if (!confirm('검수 대기열의 판독 항목을 모두 비우시겠습니까?')) return;
+      stagingCards = [];
+      renderStagingQueue();
+      setStatusBanner('', '');
+    }
+
+    function parseTagsString(str) {
+      return String(str || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function commitAllStagingCards() {
+      if (stagingCards.length === 0) return;
+
+      const invalidIdx = stagingCards.findIndex(s => !s.name.trim() || !s.company.trim());
+      if (invalidIdx !== -1) {
+        alert(`#${invalidIdx + 1}번 명함의 '성명'과 '회사명'을 입력해 주세요.`);
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const newEntries = stagingCards.map((s, i) => ({
+        id: 'card_' + Date.now() + '_' + i,
+        name: s.name.trim(),
+        position: s.position.trim(),
+        company: s.company.trim(),
+        department: s.department.trim(),
+        mobile: s.mobile.trim() || '번호 미기재',
+        phone: s.phone.trim(),
+        email: s.email.trim(),
+        address: s.address.trim(),
+        category: normalizeCategory(s.category),
+        memo: s.memo.trim(),
+        inferredTags: parseTagsString(s.inferredTagsStr),
+        favorite: false,
+        isSample: false,
+        createdAt: nowIso
+      }));
+
+      cards = [...newEntries, ...cards];
+      saveToStorage();
+
+      const savedCount = newEntries.length;
+      stagingCards = [];
+      renderStagingQueue();
+      clearPreview();
+      updateKPIs();
+      renderCards();
+      showToast(`총 ${savedCount}건의 명함이 일괄 저장되었습니다!`);
+    }
+
+    /* 3-Card Batch Simulation Test */
+    function runBatchSampleSimulation() {
+      const mockBatch = [
+        {
+          tempId: 'stg_sim_1_' + Date.now(),
+          name: '강동현',
+          position: '이사 / 에너지관리기사',
+          company: '(주)태성열교환기보일러기술',
+          department: '기술영업부',
+          mobile: '010-5412-9083',
+          phone: '02-6210-4400',
+          email: 'dh.kang@taesungboiler.co.kr',
+          address: '서울특별시 영등포구 선유로 146, 504호',
+          category: '설비/기계협력사',
+          memo: '판형열교환기 세관·가스켓 교체 및 스팀트랩 정비 전문',
+          inferredTagsStr: '배관 누수, 스팀트랩 고장, 열교환기 누수, 가스켓 교체, 난방 불량'
+        },
+        {
+          tempId: 'stg_sim_2_' + Date.now(),
+          name: '서지훈',
+          position: '부장 / 소방시설관리사',
+          company: '(주)한국방재엔지니어링',
+          department: '소방정밀점검팀',
+          mobile: '010-9124-7730',
+          phone: '02-558-1190',
+          email: 'jh.seo@kfireeng.co.kr',
+          address: '서울특별시 금천구 가산디지털1로 168',
+          category: '안전/EHS',
+          memo: '스프링클러 헤드·알람밸브 점검 및 종합정밀점검 대행',
+          inferredTagsStr: '소방 배관 누수, 스프링클러 파손, 화재 감지기 오작동, 소방 정밀점검'
+        },
+        {
+          tempId: 'stg_sim_3_' + Date.now(),
+          name: '윤미경',
+          position: '팀장',
+          company: '대한기계설비건설협회',
+          department: '회원지원·유지관리팀',
+          mobile: '010-4088-2519',
+          phone: '02-6240-1100',
+          email: 'mk.yoon@kmcca.or.kr',
+          address: '서울특별시 강남구 테헤란로 114길 11',
+          category: '관공서/협회',
+          memo: '기계설비유지관리자 법정 보수교육 및 경력수첩 발급 안내',
+          inferredTagsStr: '유지관리자 선임, 법정 보수교육, 경력수첩 발급, 기계설비 법규'
+        }
+      ];
+
+      stagingCards = [...stagingCards, ...mockBatch];
+      renderStagingQueue();
+      setStatusBanner('success', '⚡ 3장 동시 판독 시뮬레이션 완료! 상황 추론 키워드까지 함께 추출되었습니다.');
+    }
+
+    /* Single / Edit Form Operations */
+    function saveSingleCard(event) {
       event.preventDefault();
       const editId = document.getElementById('editId').value;
 
@@ -1930,6 +2070,7 @@
         address: document.getElementById('fAddress').value.trim(),
         category: document.getElementById('fCategory').value,
         memo: document.getElementById('fMemo').value.trim(),
+        inferredTags: parseTagsString(document.getElementById('fInferredTags').value),
         favorite: false,
         isSample: false,
         createdAt: new Date().toISOString()
@@ -1950,7 +2091,6 @@
 
       saveToStorage();
       resetForm();
-      clearPreview();
       updateKPIs();
       renderCards();
     }
@@ -1958,8 +2098,8 @@
     function resetForm() {
       document.getElementById('cardForm').reset();
       document.getElementById('editId').value = '';
-      document.getElementById('formModeTitle').textContent = '📝 판독 결과 확인 및 정보 입력';
-      document.getElementById('submitBtn').textContent = '💾 명함관리록에 저장하기';
+      document.getElementById('formModeTitle').textContent = '📝 개별 직접 입력 및 기존 명함 수정';
+      document.getElementById('submitBtn').textContent = '💾 개별 명함 저장하기';
     }
 
     function editCard(id) {
@@ -1967,7 +2107,18 @@
       if (!target) return;
 
       document.getElementById('editId').value = target.id;
-      fillFormWithData(target);
+      document.getElementById('fName').value = target.name || '';
+      document.getElementById('fPosition').value = target.position || '';
+      document.getElementById('fCompany').value = target.company || '';
+      document.getElementById('fDepartment').value = target.department || '';
+      document.getElementById('fMobile').value = target.mobile || '';
+      document.getElementById('fPhone').value = target.phone || '';
+      document.getElementById('fEmail').value = target.email || '';
+      document.getElementById('fAddress').value = target.address || '';
+      document.getElementById('fMemo').value = target.memo || '';
+      document.getElementById('fInferredTags').value = Array.isArray(target.inferredTags) ? target.inferredTags.join(', ') : '';
+      document.getElementById('fCategory').value = normalizeCategory(target.category);
+
       document.getElementById('formModeTitle').textContent = `✏️ 명함 정보 수정 (${target.name})`;
       document.getElementById('submitBtn').textContent = '✅ 수정 내용 저장하기';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2030,7 +2181,12 @@
       });
     }
 
-    /* Filter, View & Render */
+    function applyQuickSearch(term) {
+      document.getElementById('searchInput').value = term;
+      renderCards();
+    }
+
+    /* Filter, View & Intelligent Situation Inference Engine */
     function setCategory(cat) {
       currentCategory = cat;
       document.querySelectorAll('#categoryChips .chip').forEach(btn => {
@@ -2054,17 +2210,65 @@
       renderCards();
     }
 
-    function getFilteredCards() {
-      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-      return cards.filter(c => {
-        if (currentCategory !== '전체' && c.category !== currentCategory) return false;
-        if (onlyFavorites && !c.favorite) return false;
-        if (keyword) {
-          const hay = `${c.name} ${c.company} ${c.position} ${c.department} ${c.mobile} ${c.phone} ${c.email} ${c.address} ${c.memo}`.toLowerCase();
-          if (!hay.includes(keyword)) return false;
+    function evaluateCardMatch(card, rawQuery) {
+      const query = rawQuery.trim().toLowerCase();
+      if (!query) return { matched: true, reason: '', score: 0 };
+
+      const tagsList = Array.isArray(card.inferredTags) ? card.inferredTags : [];
+      const basicHay = `${card.name} ${card.company} ${card.position} ${card.department} ${card.mobile} ${card.phone} ${card.email} ${card.address} ${card.memo}`.toLowerCase();
+      const tagsHay = tagsList.join(' ').toLowerCase();
+      const fullHay = `${basicHay} ${tagsHay}`;
+
+      // 1. 전체 구문 직접 일치
+      if (basicHay.includes(query)) {
+        return { matched: true, reason: '', score: 100 };
+      }
+
+      // 2. AI 추론 태그 직접 일치
+      const matchedTag = tagsList.find(t => t.toLowerCase().includes(query) || query.includes(t.toLowerCase()));
+      if (matchedTag) {
+        return { matched: true, reason: `💡 추론 추천: ${matchedTag}`, score: 90 };
+      }
+
+      // 3. 다중 단어 토큰 분리 매칭 (예: "배관 누수" -> "배관", "누수")
+      const tokens = query.split(/\s+/).filter(w => w.length >= 2);
+      if (tokens.length > 1 && tokens.every(tok => fullHay.includes(tok))) {
+        return { matched: true, reason: `💡 키워드 연관 매칭`, score: 85 };
+      }
+
+      // 4. 현장 설비·안전 연관어 사전 추론 매칭 (API 키 소모 0원)
+      for (const domain of DOMAIN_ONTOLOGY) {
+        const queryHitsDomain = domain.triggers.some(tr => query.includes(tr) || tokens.some(tok => tr.includes(tok) && tok.length >= 2));
+        if (queryHitsDomain) {
+          const cardHitsDomain = domain.cardIndicators.some(ind => fullHay.includes(ind));
+          if (cardHitsDomain) {
+            return { matched: true, reason: `💡 추론 추천: ${domain.label}`, score: 75 };
+          }
         }
-        return true;
+      }
+
+      return { matched: false, reason: '', score: 0 };
+    }
+
+    function getFilteredCardsWithInference() {
+      const keyword = document.getElementById('searchInput').value;
+      const results = [];
+
+      cards.forEach(c => {
+        if (currentCategory !== '전체' && c.category !== currentCategory) return;
+        if (onlyFavorites && !c.favorite) return;
+
+        const evalRes = evaluateCardMatch(c, keyword);
+        if (evalRes.matched) {
+          results.push({ card: c, reason: evalRes.reason, score: evalRes.score });
+        }
       });
+
+      if (keyword.trim()) {
+        results.sort((a, b) => b.score - a.score);
+      }
+
+      return results;
     }
 
     function updateKPIs() {
@@ -2098,23 +2302,26 @@
     }
 
     function renderCards() {
-      const list = getFilteredCards();
+      const list = getFilteredCardsWithInference();
       document.getElementById('filteredCount').textContent = `${list.length}건`;
       const container = document.getElementById('cardsContainer');
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">조건에 일치하는 명함이 없습니다.<br/>좌측에서 명함을 촬영하거나 검색 필터를 해제해 보세요.</div>`;
+        container.innerHTML = `<div class="empty-state">검색어 또는 상황과 일치하는 명함이 없습니다.<br/>다른 상황 키워드(예: 배관 누수, 냉동기, 안전)로 검색하거나 필터를 해제해 보세요.</div>`;
         return;
       }
 
       if (viewMode === 'card') {
-        container.innerHTML = `<div class="cards-grid">${list.map(c => `
-          <article class="biz-card">
+        container.innerHTML = `<div class="cards-grid">${list.map(({ card: c, reason }) => {
+          const tags = Array.isArray(c.inferredTags) ? c.inferredTags : [];
+          return `
+          <article class="biz-card ${reason ? 'inferred-highlight' : ''}">
             <div>
               <div class="card-top">
                 <div class="tag-row">
                   <span class="cat-badge">${escapeHtml(c.category)}</span>
                   ${c.isSample ? '<span class="sample-badge">샘플</span>' : ''}
+                  ${reason ? `<span class="infer-badge">${escapeHtml(reason)}</span>` : ''}
                 </div>
                 <div class="card-icons">
                   <button type="button" class="icon-btn ${c.favorite ? 'starred' : ''}" title="즐겨찾기" onclick="toggleFavorite('${c.id}')">${c.favorite ? '★' : '☆'}</button>
@@ -2133,6 +2340,8 @@
               </div>
 
               ${c.memo ? `<div class="memo-box">📌 ${escapeHtml(c.memo)}</div>` : ''}
+
+              ${tags.length > 0 ? `<div class="inferred-tags-line">${tags.slice(0, 5).map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
             </div>
 
             <div class="card-actions">
@@ -2141,7 +2350,8 @@
               <button type="button" onclick="copyText('${escapeHtml(c.address || c.company)}', '주소가')">📍 주소복사</button>
             </div>
           </article>
-        `).join('')}</div>`;
+        `;
+        }).join('')}</div>`;
       } else {
         container.innerHTML = `
           <div class="table-wrap">
@@ -2152,28 +2362,32 @@
                   <th>성명 / 직책</th>
                   <th>회사 / 부서</th>
                   <th>휴대폰</th>
-                  <th>이메일</th>
+                  <th>추론 키워드 / 비고</th>
                   <th>관리</th>
                 </tr>
               </thead>
               <tbody>
-                ${list.map(c => `
+                ${list.map(({ card: c, reason }) => {
+                  const tags = Array.isArray(c.inferredTags) ? c.inferredTags : [];
+                  return `
                   <tr>
                     <td>
                       <span class="cat-badge">${escapeHtml(c.category)}</span>
                       ${c.isSample ? '<span class="sample-badge">샘플</span>' : ''}
+                      ${reason ? `<div style="margin-top:4px;"><span class="infer-badge">${escapeHtml(reason)}</span></div>` : ''}
                     </td>
                     <td><strong>${escapeHtml(c.name)}</strong><br/><span style="font-size:12px; color:#6B7280;">${escapeHtml(c.position)}</span></td>
                     <td>${escapeHtml(c.company)}<br/><span style="font-size:12px; color:#6B7280;">${escapeHtml(c.department)}</span></td>
                     <td><a href="tel:${escapeHtml(c.mobile)}" style="color:#1D4ED8; font-weight:600; text-decoration:none;">${escapeHtml(c.mobile)}</a></td>
-                    <td>${escapeHtml(c.email)}</td>
+                    <td style="font-size:12px; color:#4B5563;">${escapeHtml(tags.slice(0, 4).join(', ') || c.memo)}</td>
                     <td style="white-space:nowrap;">
                       <button type="button" class="icon-btn ${c.favorite ? 'starred' : ''}" onclick="toggleFavorite('${c.id}')">${c.favorite ? '★' : '☆'}</button>
                       <button type="button" class="icon-btn" onclick="editCard('${c.id}')">✏️</button>
                       <button type="button" class="icon-btn" onclick="deleteCard('${c.id}')">🗑️</button>
                     </td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -2186,10 +2400,11 @@
         showToast('내보낼 명함 데이터가 없습니다.');
         return;
       }
-      const headers = ['분류', '회사명', '부서', '성명', '직책', '휴대폰', '유선전화', '이메일', '주소', '메모'];
+      const headers = ['분류', '회사명', '부서', '성명', '직책', '휴대폰', '유선전화', '이메일', '주소', '메모', '상황추론키워드'];
       const rows = cards.map(c => [
         c.category, c.company, c.department, c.name, c.position,
-        c.mobile, c.phone, c.email, c.address, c.memo
+        c.mobile, c.phone, c.email, c.address, c.memo,
+        Array.isArray(c.inferredTags) ? c.inferredTags.join(', ') : ''
       ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
